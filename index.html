@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Заміри конструкцій</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#17283a">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Калькулятор замірника алюмінієвих вікон, дверей і розсувних систем: виміри від лазерного рівня, вирівнювання по поверхах, схема відкривання, таблиця розмірів для виробництва.">
+<style>
+:root{--bg:#e9edf0;--pan:#fff;--ink:#17283a;--mut:#5b6b7a;--line:#b9c4cd;--laser:#d3202f;--glass:#d5eaf3;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101922;--pan:#192531;--ink:#e6edf3;--mut:#98a9b8;--line:#3b4c5c;--laser:#ff5c67;--glass:#233d4c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101922;--pan:#192531;--ink:#e6edf3;--mut:#98a9b8;--line:#3b4c5c;--laser:#ff5c67;--glass:#233d4c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'IBM Plex Sans',sans-serif}
+main{max-width:1100px;margin:auto;padding:14px}h1{font-size:24px;margin:0 0 10px;border-bottom:2px solid var(--laser)}h2{font-size:17px;margin:0 0 8px}
+section{background:var(--pan);padding:14px;margin-bottom:12px;border-radius:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+label{font-size:13px;color:var(--mut);display:block}
+input,select,button,textarea,.btn{font:inherit;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:8px;width:100%}
+input[type=checkbox]{width:auto}button{width:auto;cursor:pointer}.main{background:var(--ink);color:var(--pan);font-weight:600}
+svg{display:block;width:100%;max-height:220px;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:11px 14px;text-align:left;font-size:16px}th{background:var(--bg);font-size:12px;color:var(--mut);text-transform:uppercase}tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 45%,transparent)}td.big,td.bad{font-weight:600;font-size:19px}.bad{color:var(--laser);font-weight:600}.g>div b{font-size:17px}.pl{font-size:15px;margin:2px 0}
+main .g{align-items:end;gap:10px}main .g:last-child{margin-bottom:0}main #sec .g{margin-bottom:10px}label input:not([type=checkbox]),label select,label textarea{margin-top:3px;display:block}
+.f{margin-bottom:10px}main h3{font-size:14px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-bottom:10px;align-items:center}.row:empty{display:none}.row:last-child{margin-bottom:0}.row.end{margin-top:12px}
+.ch{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:4px;padding:8px 11px;color:var(--ink);font-size:14px;cursor:pointer}.ch input{margin:0;accent-color:var(--laser)}.ch:has(:checked){background:var(--bg);border-color:var(--ink)}
+.btn{display:inline-block;width:auto;text-decoration:none;font-weight:600}summary{cursor:pointer;color:var(--mut);font-size:14px;margin:10px 0}main #sk{align-items:start}main #pfh{border:0;padding:0}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.75}
+[hidden]{display:none!important}#upd{max-width:1100px;margin:10px auto 0!important;padding:0 14px}#err{max-width:1100px;margin:10px auto 0;padding:0 14px}
+#q{margin:4px 0 10px}#fl button[aria-pressed=true]{background:var(--ink);color:var(--pan)}
+.rec{background:var(--pan);border-radius:6px;padding:14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
+.rec a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.rec a b{font-size:17px}.rec a:hover b,.rec a:focus-visible b{text-decoration:underline}.rec a div,.meta,#ver,#bkt:not(.bad),.empty{color:var(--mut);font-size:14px}
+.meta{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.rec .row{grid-column:2;grid-row:1/3;margin:0;justify-content:end}
+.tag{font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:2px 8px;color:var(--mut)}.tag.issued{color:var(--pan);background:var(--ink);border-color:var(--ink)}.tag.done{color:var(--ink)}
+.note{border:1px solid var(--laser);border-radius:6px;padding:12px 14px;margin-bottom:12px;background:var(--pan)}.note ul{margin:6px 0 10px;padding-left:20px}.note p{margin:6px 0}
+.held #out button{display:none}.held section[inert]{opacity:.55}#rvs{margin-bottom:12px}
+@media(max-width:600px){.rec{grid-template-columns:1fr}.rec .row{grid-column:1;grid-row:auto;justify-content:start}}
+#prt{display:none}#prt h2 small{font-size:13px;font-weight:400;color:#555;margin-left:3mm}
+@page{size:A4;margin:10mm}
+@media print{html,html:root,html[data-theme]{--bg:#fff!important;--pan:#fff!important;--ink:#17283a!important;--mut:#555!important;--line:#999!important;--laser:#d3202f!important;--glass:#d5eaf3!important;color-scheme:light!important;padding:0}#prt a{color:#0645ad}
+body{background:#fff;color:#17283a;font:13px/1.35 'IBM Plex Sans',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main,#err,#upd{display:none!important}#prt{display:block;padding:1px}
+#prt h2{font-size:21px;margin:0 0 3mm}#prt h3{font-size:15px;margin:4mm 0 2mm;break-after:avoid}
+#prt table{white-space:normal}#prt th,#prt td{border:1px solid #999;padding:5px 6px;font-size:13px;font-weight:400;background:none}#prt th{font-weight:600;font-size:11.5px;text-transform:none;color:#17283a}#prt tr{break-inside:avoid}#prt td.big{font-weight:600}
+#prt .hb{display:flex;gap:4mm;align-items:flex-start;margin-bottom:4mm}#prt .card{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid #999;border-radius:2mm;padding:3mm}#prt .card h3{margin:0 0 1.5mm;font-size:12px;color:#555}
+#prt .q{width:28mm;flex:none;text-align:center;font-size:12px;font-weight:600}#prt .q svg{width:100%;height:auto;margin:0;max-height:none}
+#prt .g{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#prt .g>div{break-inside:avoid}#prt .g svg{width:88%;height:auto;margin:0}#prt .g>div b{font-size:15px}#prt .pl{font-size:13px}#prt p{margin:2mm 0 0}}
+</style></head><body><div id="err" class="bad" role="alert" hidden></div>
+<div id="upd" class="row" role="status" hidden><b>Готова нова версія програми.</b><button id="updb">Оновити</button></div>
+<main id="hm">
+<h1>Заміри конструкцій</h1>
+<div class="row"><button class="main" id="nw">Новий замір</button><button id="op">Відкрити файл</button><button id="bk">Резервна копія бази</button><button id="ins" hidden>Встановити як додаток</button><span id="bkt"></span></div><input type="file" id="fi" accept=".json,application/json" multiple hidden>
+<p id="him" role="status"></p>
+<input id="q" type="search" placeholder="Пошук: замовник, номер, телефон, адреса" aria-label="Пошук замірів">
+<div class="row" id="fl"></div>
+<div id="ls"></div>
+<p id="ver"></p>
+</main>
+<main id="ed" hidden>
+<div class="row"><button id="back">← Усі заміри</button><span id="stt" class="tag"></span></div>
+<h1 id="ttl"></h1>
+<div class="row"><button class="main" id="iss"></button><button id="don"></button></div>
+<details id="rvs"><summary>Видані редакції</summary><div id="rvl"></div></details>
+<div id="nts"></div>
+<section><h2>Об’єкт</h2><div class="g">
+<label>Замовник<input id="hcust"></label>
+<label>Телефон<input id="hph" type="tel"></label>
+<label>Номер прорахунку<input id="hnum"></label>
+<label>Дата заміру<input id="hdt" type="date"></label></div>
+<label class="f">Посилання Google Maps<input id="hmap" type="url" placeholder="https://www.google.com/maps/..."></label>
+<label class="f">Адреса (підставиться з посилання)<input id="had"></label>
+<label class="f">Посилання на фото (Google Диск)<input id="hgd" type="url" placeholder="https://drive.google.com/..."></label>
+<div id="hmsg" class="bad" role="status"></div><div id="hv" class="row"></div></section>
+<section id="sSet"><h2>Налаштування об’єкта</h2>
+<div class="g">
+<label>RAL зовні<input id="hral" placeholder="7016"></label>
+<label>RAL всередині<input id="hrali" placeholder="як зовні"></label>
+</div>
+<div class="g">
+<label>Монтаж<select id="om"><option value="gap">Із зазорами</option><option value="q">У чверть (нахльости)</option></select></label>
+<label id="lbS">Зазор на сторону<input id="osd" type="number"></label>
+<label id="lbT">Зазор зверху<input id="otp" type="number"></label>
+<label>Зазор знизу<input id="obt" type="number"></label>
+</div>
+<div class="g">
+<label>Кріплення<select id="mfx"><option value="">Не вказано</option><option value="plates">Монтажні пластини</option><option value="through">Наскрізний монтаж</option></select></label>
+<label id="lbL">Довжина пластини, мм<input id="mpl" type="number"></label>
+</div>
+<div class="row">
+<label class="ch"><input type="checkbox" id="mtx"> Стрічка зовнішня</label>
+<label class="ch"><input type="checkbox" id="mti"> Стрічка внутрішня</label>
+<label class="ch" id="lbP"><input type="checkbox" id="mtp"> ПСУЛ</label>
+<label class="ch"><input type="checkbox" id="msx"> Герметизація зовнішня</label>
+<label class="ch"><input type="checkbox" id="msi"> Герметизація внутрішня</label>
+<label class="ch"><input type="checkbox" id="mnp"> Без теплого профілю</label>
+</div></section>
+<section id="sFl"><h2>Поверх і нуль підлоги</h2>
+<div class="g">
+<label>Поверх<input id="floor" type="number" value="1"></label>
+<label>Як задати нуль<select id="zm"><option value="laser">Від лазера вниз</option><option value="raise">Підйом від чорнової підлоги</option></select></label>
+<label>Значення, мм<input id="zv" type="number" value="1400"></label>
+</div>
+<div id="zi" role="status"></div>
+<details id="fdt"><summary>Інші зазори або монтаж на цьому поверсі</summary><div class="g">
+<label>Монтаж на цьому поверсі<select id="fm"><option value="">Як для об’єкта</option><option value="gap">Із зазорами</option><option value="q">У чверть</option></select></label>
+<label>На сторону, мм<input id="fsd" type="number"></label>
+<label>Зверху, мм<input id="ftp" type="number"></label>
+<label>Знизу, мм<input id="fbt" type="number"></label>
+</div><div style="color:var(--mut);font-size:13px">Порожні поля беруться з налаштувань об’єкта.</div></details></section>
+<section id="sNew"><h2><span id="ft">Новий отвір</span><span id="ftn"></span></h2>
+<div class="g">
+<label>Приміщення<input id="name" placeholder="Кухня"></label>
+<label>Тип<select id="type"><option>Вікно</option><option>Двері</option><option>Розсувна система</option><option>Фасадна система</option></select></label>
+<label>№<input id="no" placeholder="авто" type="number"></label>
+</div>
+<div class="g">
+<label class="nz">Низ конструкції<select id="base"><option value="open">За отвором (підвіконня)</option><option value="zero">Від чистової підлоги</option></select></label>
+<label class="nz">Відмітка низу конструкції від нуля, мм (мінус = нижче)<input id="lvl" type="number" value="0"></label>
+</div>
+<div class="g">
+<label>Вниз від лазера, мм<input id="d" type="number"></label>
+<label>Вгору від лазера, мм<input id="u" type="number"></label>
+<label>Ширина отвору, мм<input id="w" type="number"></label>
+<label id="lbK">Нижче нуля підлоги, мм<input id="sink" type="number" min="0" value="0"></label>
+<label>Висота конструкції<input id="hc" type="number" placeholder="авто"></label>
+<label>Висота теплого профілю<input id="pr" type="number" value="30"></label>
+</div>
+<div class="row"><label class="ch"><input type="checkbox" id="at" checked> Вирівняти верх по поверху</label><label class="ch"><input type="checkbox" id="ab" checked> Вирівняти низ по поверху</label></div>
+<h3>Опції</h3>
+<div class="g">
+<label id="lbC">Циліндр<select id="lk"><option value="">Не вказано</option><option>ключ-ключ</option><option>ключ-вороток</option></select></label>
+<label class="door">Поріг<select id="sill"><option>З порогом</option><option>Без порогу</option></select></label>
+</div>
+<div class="row">
+<label class="ch door"><input type="checkbox" id="oh"> Офісна ручка</label>
+<label class="ch door"><input type="checkbox" id="ol"> Автоматичний замок</label>
+<label class="ch door"><input type="checkbox" id="oc"> Дотискач</label>
+<label class="ch door"><input type="checkbox" id="os"> СКД</label>
+<label class="ch win"><input type="checkbox" id="oa"> Автоматика</label>
+<label class="ch" id="lbM"><input type="checkbox" id="ms"> <span id="msT">Сітка</span></label>
+<label class="ch"><input type="checkbox" id="og"> Геркон</label>
+</div>
+<label class="f">Примітка<textarea id="note" rows="2" placeholder="Рідкісні опції: антипаніка, скло тощо"></textarea></label>
+<h3>Секції та відкривання (вид зсередини)</h3>
+<div id="sec"></div>
+<div class="row"><button id="plus">Додати секцію</button><button id="minus">Прибрати секцію</button></div>
+<div id="pv"></div>
+<div class="row end"><button class="main" id="save">Зберегти отвір</button> <button id="reset">Очистити</button> <span id="msg" class="bad" role="status"></span></div>
+</section>
+<section><h2>Розміри у виробництво</h2><div id="mt" style="margin:0 0 10px"></div><div class="scroll" id="out"></div>
+<h3 id="pfh" style="margin:16px 0 6px">Теплий профіль на об’єкті (довжина кратна 1,2 м)</h3><div class="scroll" id="pf"></div>
+<p><button id="copy">Скопіювати таблицю</button> <button id="ex">Експорт у PDF (A4)</button> <button id="sv">Зберегти замір у файл</button> <span id="cm"></span></p><textarea id="ta" hidden rows="5" style="width:100%"></textarea></section>
+<section><h2>Ескізи</h2><div id="sk" class="g" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div></section>
+</main><div id="prt"></div>
+<script>/* qrcode-generator 1.4.4, MIT, Kazuhiko Arase */var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));</script>
+<script>
+const $=i=>document.getElementById(i),KEY='zamiry1';
+const T=['Глухе скло','Поворотна, петлі зліва','Поворотна, петлі справа','Поворотно-відкидна, петлі зліва','Поворотно-відкидна, петлі справа','Відкидна','Розсувна вліво','Розсувна вправо','Панель'];
+const S=['Гл','Пов-Л','Пов-П','ПВ-Л','ПВ-П','Відк','Розс←','Розс→','Пан'];
+const F=['floor','name','type','d','u','w','hc','pr','base','lvl','sill','note','no','lk','sink'];
+const sinks=t=>t=='Двері'||t=='Розсувна система';
+const DEF={base:'open',lvl:0,sill:'З порогом',note:'',lk:'',sink:0};
+let floors={},hd={},obj={mount:'gap',side:10,gt:10,gb:10,tx:false,ti:false,tp:true,fx:'',pl:'',si:false,sx:false,np:false};
+const OBJ0={mount:'gap',side:10,gt:10,gb:10,tx:false,ti:false,tp:true,fx:'',pl:'',si:false,sx:false,np:false};
+const zf=n=>{const f=floors[n]||{};return{...f,m:f.m||'laser',v:f.v??1400}};
+const zset=n=>{const f=floors[n];return!!f&&f.v!==''&&(f.z||f.m=='raise'||(f.v!==undefined&&f.v!=1400))};
+const lz=o=>{const f=zf(o.floor);if(f.v==='')return NaN;if(f.m=='laser')return f.v;const a=list.filter(x=>x.floor===o.floor&&x.base=='zero').map(x=>min(x,'d'));return a.length?Math.min(...a)-f.v:NaN};
+function info(){const n=$('floor').value,f=zf(n),L=lz({floor:n});$('zm').value=f.m;$('zv').value=f.v;$('fm').value=f.mt||'';$('fsd').value=f.sd??'';$('ftp').value=f.tp??'';$('fbt').value=f.bt??'';if(f.mt||[f.sd,f.tp,f.bt].some(x=>x!==undefined&&x!==''))$('fdt').open=true;else if(n!==info.n)$('fdt').open=false;info.n=n;$('ftn').textContent=' · поверх '+(n||'?');$('fsd').placeholder=obj.side;$('ftp').placeholder=obj.gt;$('fbt').placeholder=obj.gb;$('zi').textContent=f.v===''?'Введіть значення нуля.':isNaN(L)?'Нуль порахується, коли додасте на цьому поверсі конструкцію від чистової підлоги.':'Нуль чистової підлоги: '+L+' мм нижче лазера.'+(zset(n)?'':' Це значення за замовчуванням, вкажіть своє.');$('zi').className=zset(n)?'':'bad'}
+const HF={hcust:'c',hph:'p',had:'a',hnum:'n',hmap:'m',hgd:'g',hral:'r',hrali:'ri',hdt:'dt'};
+const ral=v=>/^\d{4}$/.test(v)?'RAL '+v:v;
+const ralTxt=()=>{const a=(hd.r||'').trim(),b=(hd.ri||'').trim();return !a&&!b?'':!b||a==b?ral(a):`${a?ral(a):'не вказано'} зовні / ${ral(b)} всередині`};
+const ralHTML=()=>ralTxt()?`Колір: <b>${esc(ralTxt())}</b>`:'<span class="bad">Колір RAL не вказано</span>';
+function qrSvg(u){try{if(typeof qrcode!='function')return'';const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag(3,2)}catch(e){return''}}
+function parseMap(u){try{const x=new URL(u);let a='';const m=decodeURIComponent(x.pathname).match(/\/maps\/(?:place|search)\/([^/@]+)/);if(m)a=m[1].replace(/\+/g,' ');else a=x.searchParams.get('q')||x.searchParams.get('query')||'';return /^-?\d+[.,]\d+\s*,\s*-?\d+/.test(a)?'':a}catch(e){return''}}
+const qrUrl=()=>{const l=hd.m&&coords(hd.m);return l?`https://www.google.com/maps/search/?api=1&query=${l[0]},${l[1]}`:hd.m};
+function hdHTML(){const a=esc(hd.a||''),m=hd.m?esc(hd.m):'';return `<div><b>${esc(hd.c||'')}</b>${hd.n?' · прорахунок №'+esc(hd.n):''}</div>`+(hd.dt?`<div>Дата заміру: ${esc(hd.dt.split('-').reverse().join('.'))}</div>`:'')+(hd.p?`<div><a href="tel:${esc(String(hd.p).replace(/[^\d+]/g,''))}">${esc(hd.p)}</a></div>`:'')+(hd.a||m?`<div>${m?`<a href="${m}" target="_blank">${a||'Відкрити на карті'}</a>`:a}</div>`:'')+(hd.g?`<div><a href="${esc(hd.g)}" target="_blank">Фото об’єкта (Google Диск)</a></div>`:'')}
+const fixUrl=u=>{u=u.trim();return !u||/^https?:\/\//i.test(u)?u:/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)?'https://'+u:''};
+function gdUI(){const L=[hd.p&&['tel:'+String(hd.p).replace(/[^\d+]/g,''),'Подзвонити'],hd.m&&[hd.m,'Відкрити карту ↗'],hd.g&&[hd.g,'Відкрити фото ↗']].filter(Boolean);$('hv').innerHTML=L.map(([u,t])=>`<a class="btn" href="${esc(u)}"${u.startsWith('tel:')?'':' target="_blank" rel="noopener"'}>${t}</a>`).join('')}
+function hdUI(){gdUI();for(const k in HF)$(k).value=hd[HF[k]]||''}
+function coords(u){const m=u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);return m?[m[1],m[2]]:null}
+function geo(ll,name,u){$('hmsg').textContent='Шукаю адресу…';fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${ll[0]}&lon=${ll[1]}`).then(x=>x.json()).then(j=>{const d=j.address||{},t=[d.city||d.town||d.village||d.hamlet||d.municipality||'',d.road||d.pedestrian||d.footway||'',d.house_number||'',name].filter(Boolean).join(', ');if(!t)throw 0;if(hd.m===u&&(!hd.a||hd.a==hd.auto)){hd.a=t;hd.auto=t;store();hdUI()}$('hmsg').textContent='Адресу розпізнано, перевірте її.'}).catch(()=>{$('hmsg').textContent='Не вдалося отримати адресу за координатами (потрібен інтернет або сервіс недоступний). Скопіюйте адресу зі сторінки Google Maps і вставте в поле «Адреса».'})}
+function fmtAddr(t,name){const p=t.split(',').map(s=>s.trim()).filter(Boolean).filter(s=>!/^\d{5}$/.test(s)&&!/област|район/i.test(s));if(p.length<3||!/^\d/.test(p[1]))return t;return [p[2],p[0],p[1],name].filter(Boolean).join(', ')}
+Object.keys(HF).forEach(k=>$(k).onchange=()=>{hd[HF[k]]=$(k).value.trim();
+ if(k=='had')hd.a=fmtAddr(hd.a,hd.pn||'');
+ if(k=='hgd'){const t=hd.g;hd.g=fixUrl(t);$('hmsg').textContent=t&&!hd.g?'Це не схоже на посилання. Скопіюйте його в Google Диску ще раз.':''}
+ if(k=='hmap'){const u=hd.m;$('hmsg').textContent='';if(u&&!/^https?:\/\//i.test(u)){hd.m='';$('hmsg').textContent='Потрібне посилання, що починається з http.'}else if(u){const a=parseMap(u),ll=coords(u);hd.pn=a;if(a&&(!hd.a||hd.a==hd.auto)){hd.a=a;hd.auto=a}if(ll)geo(ll,a,u);else if(!a)$('hmsg').textContent='З цього посилання адресу не розпізнати (короткі посилання не розкриваються), впишіть її вручну. Посилання і QR працюватимуть.'}}
+ store();hdUI();if(k=='hral'||k=='hrali')table()});
+$('hgd').oninput=()=>{hd.g=fixUrl($('hgd').value);store();gdUI()};
+function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;vis()}
+const mounts=()=>[obj.mount,...Object.values(floors).map(f=>f.mt).filter(Boolean)];
+function mtxt(mt=obj.mount){const q=mt=='q',a=[];if(obj.tx&&!q)a.push('стрічка зовнішня');if(obj.ti)a.push('стрічка внутрішня');if(q&&obj.tp!==false)a.push('ПСУЛ');if(obj.fx=='plates')a.push('монтажні пластини'+(obj.pl?' '+obj.pl+' мм':''));if(obj.fx=='through')a.push('наскрізний монтаж');if(obj.si)a.push('герметизація внутрішня');if(obj.sx)a.push('герметизація зовнішня');return a.join(', ')||'не вибрано'}
+['om','osd','otp','obt','mtx','mti','mtp','mfx','mpl','msi','msx','mnp'].forEach(k=>$(k).onchange=()=>{obj=Object.assign(obj,{si:$('msi').checked,sx:$('msx').checked,np:$('mnp').checked,tx:$('mtx').checked,ti:$('mti').checked,tp:$('mtp').checked,fx:$('mfx').value,pl:$('mpl').value,mount:$('om').value,side:Math.abs(+$('osd').value),gt:Math.abs(+$('otp').value),gb:Math.abs(+$('obt').value)});objUI();store();table()});
+['zm','zv','fm','fsd','ftp','fbt'].forEach(k=>$(k).onchange=()=>{const n=$('floor').value,v=x=>$(x).value===''?'':Math.abs(+$(x).value),was=zf(n);if(k=='zm')$('zv').value='';floors[n]={...floors[n],m:$('zm').value,v:v('zv'),z:k=='zv'||(k!='zm'&&!!was.z),mt:$('fm').value,sd:v('fsd'),tp:v('ftp'),bt:v('fbt')};store();objUI();table()});
+$('type').onchange=()=>{$('base').value=$('type').value=='Вікно'?'open':'zero';if($('type').value!='Вікно')$('lvl').value=0;vis()};
+$('base').onchange=()=>vis();
+$('floor').onchange=()=>info();
+let list=[],sec=[0],edit=-1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const min=(o,p)=>o[p]===''||o[p]===undefined?NaN:Math.abs(+o[p]);
+let cw=[],th=[],tt=[],dr=[];
+const fac=o=>o.type=='Фасадна система';
+function ptype(o,c){if(c.hp)return c.hp;if(fac(o)||!(c.prof>0))return'—';if(o.type=='Розсувна система')return c.prof<40||c.prof>250?'ТП-06 (поза 40–250!)':'ТП-06';if(c.prof<=40)return c.prof<30?'ТП-07 (<30!)':'ТП-07';return c.prof>250?'ТП-05 (>250!)':'ТП-05'}
+const ALIGN=50;
+function warns(o,c){const a=[];
+ if(isNaN(c.h))a.push('не задано нуль чистової підлоги');
+ else{if(!(c.h>0)||!(c.W>0))a.push('розмір конструкції не більший за 0');
+  if(o.base=='zero'&&!(+o.hc>0)&&!zset(o.floor))a.push(`нуль підлоги на ${o.floor} пов. не вказано, взято 1400`);
+  if(c.prof<0)a.push(`конструкція не вміщується по висоті на ${-c.prof} мм`)}
+ if(dip(o)&&+o.hc>0)a.push('заглиблення не враховано, бо висоту конструкції задано вручну');
+ if(c.cut>ALIGN)a.push(`вирівнювання по поверху зрізає ${c.cut} мм; якщо не треба, зніміть галочку тут або в конструкції, яка задає рівень`);
+ if((o.th||[]).some(t=>+t>0&&+t>=c.h))a.push('висота низу не менша за висоту конструкції, фрамуги не буде');
+ const ws=widths(c.W,o.cw||[],o.sec.length);if(ws.some(w=>w<=0)||ws.reduce((p,q)=>p+q,0)!=c.W)a.push('ширини секцій не сходяться із шириною конструкції');
+ return a}
+function pfUI(){if(obj.np){$('pf').innerHTML='';$('pfh').style.display='none';return}const m={};rows().forEach(r=>{const t=ptype(list[r.i],r.c).split(' ')[0];if(t[0]=='Т'){m[t]=m[t]||{n:0,L:0};m[t].n++;m[t].L+=r.c.W}});const k=Object.keys(m).sort();$('pf').innerHTML=k.length?'<table><tr><th>Профіль</th><th>Конструкцій</th><th>Потрібна довжина, мм</th><th>Довжина до закупівлі, мм</th></tr>'+k.map(t=>{const s=Math.ceil(m[t].L/1200-1e-9);return`<tr><td>${t}</td><td>${m[t].n}</td><td>${m[t].L}</td><td>${s*1200} <small>(${s} × 1200)</small></td></tr>`}).join('')+'</table>':'';$('pfh').style.display=k.length?'':'none'}
+function vis(){const ty=$('type').value,ze=$('base').value=='zero'||ty=='Двері';$('pr').parentNode.style.display=obj.np||ze||ty=='Фасадна система'?'none':'';document.querySelectorAll('.win').forEach(e=>e.style.display=$('type').value=='Вікно'?'':'none');document.querySelectorAll('.nz').forEach(e=>e.style.display=$('type').value=='Двері'?'none':'');$('lvl').parentNode.style.display=ze&&!sinks(ty)?'':'none';$('lbK').style.display=ze&&sinks(ty)?'':'none';$('lbM').style.display=ty=='Вікно'||ty=='Розсувна система'?'':'none';$('msT').textContent=ty=='Розсувна система'?'Сітка плісе':'Сітка стаціонарна';$('lbC').style.display=sinks(ty)?'':'none';document.querySelectorAll('.door').forEach(e=>e.style.display=$('type').value=='Двері'?'':'none')}
+const opts=o=>{const d=o.type=='Двері';return[d&&o.oc&&'дотискач',d&&o.os&&'СКД',d&&o.oh&&'офісна ручка',d&&o.ol&&'автоматичний замок',sinks(o.type)&&o.lk,d&&(o.sill||'З порогом').toLowerCase(),o.type=='Вікно'&&o.oa&&'автоматика',o.og&&'геркон',o.ms&&(o.type=='Вікно'?'сітка стаціонарна':o.type=='Розсувна система'&&'сітка плісе'),dip(o)&&!(+o.hc>0)&&`нижче нуля ${dip(o)} мм`].filter(Boolean).join(', ')};
+function cell(x,y,w,h,t,out){
+ const l=x+4,r=x+w-4,a=y+4,b=y+h-4,m=x+w/2,c=y+h/2,p=d=>`<path d="${d}"${!out&&t<6?' stroke-dasharray="9 3 2 3"':''}/>`;
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke-width="2" style="fill:${t==8?'rgba(128,128,128,.4)':'var(--glass)'}"/>`;
+ if(t==0){const q=Math.min(w,h)/12;s+=`<path d="M${m-q} ${c}H${m+q}M${m} ${c-q}V${c+q}"/>`}
+ if(t==1||t==3)s+=p(`M${l} ${a}L${r} ${c}L${l} ${b}`);
+ if(t==2||t==4)s+=p(`M${r} ${a}L${l} ${c}L${r} ${b}`);
+ if(t>=3&&t<=5)s+=p(`M${l} ${b}L${m} ${a}L${r} ${b}`);
+ if(t==6)s+=p(`M${m+w/4} ${c}H${m-w/4}l8 -6m-8 6l8 6`);
+ if(t==7)s+=p(`M${m-w/4} ${c}H${m+w/4}l-8 -6m8 6l-8 6`);
+ return s;
+}
+function widths(W,a,n){const v=Array.from({length:n},(_,i)=>+a[i]||0),free=v.filter(x=>!x).length,rest=W-v.reduce((p,q)=>p+q,0),b=Math.floor(rest/(free||1));let e=rest-b*free;return v.map(x=>x||(e-->0?b+1:b))}
+function frame(o,x,y,W,H,k,h,labels){
+ let s='';const ws=widths(W,o.cw||[],o.sec.length);
+ ws.forEach((w,i)=>{const lo=+(o.th||[])[i]||0,f=lo>0&&lo<H?H-lo:0,pw=Math.max(w*k,1),fh=f*h/H;
+  if(f)s+=cell(x,y,pw,fh,+(o.tt||[])[i]||0,(o.dr||[])[i]);
+  s+=cell(x,y+fh,pw,Math.max(h-fh,1),o.sec[i],(o.dr||[])[i]);
+  if(labels)s+=(o.sec.length>1?txt(x+pw/2,y+h-6,w,'',fit(w,pw)):'')+(f?vt(x+15,y+fh/2,Math.round(f),fh)+vt(x+15,y+fh+(h-fh-14)/2,Math.round(H-f),h-fh-14):'');
+  x+=pw});
+ return s;
+}
+const fit=(t,room)=>Math.max(7,Math.min(14,(room-4)/(String(t).length*.58))).toFixed(1);
+const vt=(px,py,t,room=99)=>txt(px,py,t,`transform="rotate(-90 ${px} ${py})"`,fit(t,room));
+const txt=(x,y,v,extra='',fs=14)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" stroke="none" fill="currentColor" ${extra}>${v}</text>`;
+function sketch({v,c,i,w:wr},K){
+ if(!(c.h>0&&c.W>0))return`<div class="bad"><b>№${esc(v[0])} · ${esc(v[2])} пов. ${esc(v[1])}</b>: ${esc(wr.join('; '))}. Ескіз не побудовано.</div>`;
+ const o=list[i],Ho=c.uo+c.dO,k=K,x=70,y=12,ow=c.wo*k,cx=x+(c.wo-c.W)*k/2,cy=y+(c.uo-c.up+c.gt)*k,ly=y+c.uo*k,end=y+Ho*k;
+ let s=`<div><b>№${esc(v[0])} · ${esc(o.floor)} пов. ${esc(o.name||o.type)}</b><div class="pl">Виробництво: ${c.W} × ${c.h}${obj.np||fac(o)||!c.prof?'':' · теплий проф. '+c.prof}</div><svg style="max-height:none" viewBox="0 0 320 ${end+50}" fill="none" stroke="currentColor">`;
+ s+=frame(o,cx,cy,c.W,c.h,k,c.h*k,true);
+ s+=`<rect x="${x}" y="${y}" width="${ow}" height="${Ho*k}" stroke-dasharray="5 4"/><path d="M${x-36} ${ly}H${x+ow+10}" style="stroke:var(--laser)" stroke-dasharray="8 4"/>`;
+ const va=(px,a,b)=>`M${px} ${a}V${b}M${px-3} ${a+7}L${px} ${a}L${px+3} ${a+7}M${px-3} ${b-7}L${px} ${b}L${px+3} ${b-7}`;
+ s+=`<path d="${va(x-40,y,end)+va(x-8,y,ly)+va(x-8,ly,end)}M${x} ${end+14}H${x+ow}M${x+7} ${end+11}L${x} ${end+14}L${x+7} ${end+17}M${x+ow-7} ${end+11}L${x+ow} ${end+14}L${x+ow-7} ${end+17}"/>`;
+  s+=vt(x-44,(y+end)/2,'отвір '+Ho,Ho*k+8)+vt(x-12,(y+ly)/2,c.uo,ly-y)+vt(x-12,(ly+end)/2,c.dO,end-ly)+txt(x+ow/2,end+28,'отвір '+c.wo);
+ return s+'</svg>'+`<div>${esc(opts(o))}</div><div>${esc(o.note||'')}</div>`+(wr.length?`<div class="bad">${esc(wr.join('; '))}</div>`:'')+'</div>';
+}
+function draw(){
+ const n=sec.length,o={sec,cw,th,tt,dr},Hp=(+$('d').value+ +$('u').value)||2000,Wp=+$('w').value||n*1000,kp=200/Hp;
+ $('pv').innerHTML=`<svg viewBox="-2 -2 ${Wp*kp+4} 204" fill="none" stroke="currentColor">`+frame(o,0,0,Wp,Hp,kp,200,false)+'</svg>';
+}
+function sections(){
+ $('sec').innerHTML=sec.map((v,i)=>`<div class="g sc"><label>Секція ${i+1}<select data-i="${i}">${T.map((t,k)=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('')}</select></label><label>Ширина<input type="number" placeholder="порівну" data-i="${i}" data-a="cw" value="${cw[i]||''}"></label><label>Висота низу, вище фрамуга<input type="number" placeholder="без фрамуги" data-i="${i}" data-a="th" value="${th[i]||''}"></label><label>Фрамуга<select data-i="${i}" data-a="tt"><option value="0">Глуха</option><option value="5"${tt[i]==5?' selected':''}>Відкидна</option></select></label><label>Напрямок<select data-i="${i}" data-a="dr"><option value="0">Всередину</option><option value="1"${dr[i]==1?' selected':''}>Назовні</option></select></label></div>`).join('');vis();draw();secVis();
+}
+function secVis(){document.querySelectorAll('.sc').forEach((d,i)=>{const f=k=>d.querySelector(`[data-a=${k}]`).parentNode.style,h=+th[i]>0,op=sec[i]>0&&sec[i]<6;f('cw').display=sec.length>1?'':'none';f('tt').display=h?'':'none';f('dr').display=op||(h&&tt[i]==5)?'':'none'});$('minus').style.display=sec.length>1?'':'none'}
+$('sec').onchange=e=>{const{i,a}=e.target.dataset;({cw,th,tt,dr,sec})[a||'sec'][i]=+e.target.value;draw();secVis()};
+['d','u','w'].forEach(k=>$(k).oninput=draw);
+$('plus').onclick=()=>{if(sec.length<6){sec.push(0);sections()}};
+$('minus').onclick=()=>{if(sec.length>1){sec.pop();if(sec.length==1)cw=[];[cw,th,tt,dr].forEach(a=>a.length=Math.min(a.length,sec.length));sections()}};
+function eff(n){const f=floors[n]||{},num=(a,b)=>f[a]===undefined||f[a]===''?+obj[b]:Math.abs(+f[a]);return{mount:f.mt||obj.mount,side:num('sd','side'),gt:num('tp','gt'),gb:num('bt','gb')}}
+function ovrA(){return Object.keys(floors).filter(n=>list.some(x=>x.floor===n)).filter(n=>{const f=floors[n];return f.mt||['sd','tp','bt'].some(k=>f[k]!==undefined&&f[k]!=='')}).map(n=>{const E=eff(n);return`Поверх ${n}: ${E.mount=='q'?'у чверть, нахльост':'із зазорами'} ${E.side} на сторону, зверху ${E.gt}, знизу ${E.gb}`+(E.mount!=obj.mount?`; матеріали: ${mtxt(E.mount)}`:'')})}
+const dip=o=>sinks(o.type)&&o.base=='zero'?Math.abs(+o.sink||0):0;
+function calc(o){
+ const E=eff(o.floor);
+ const same=x=>x.floor===o.floor;
+ const up=o.at?Math.min(...list.filter(x=>same(x)&&x.at).map(x=>min(x,'u'))):min(o,'u');
+ const dn=o.ab?Math.min(...list.filter(x=>same(x)&&x.ab&&(x.base=='zero')==(o.base=='zero')).map(x=>min(x,'d'))):min(o,'d');
+ const H=up+dn,gt=fac(o)?0:E.mount=='q'?-E.gt:+E.gt,gb=fac(o)?0:+E.gb;
+ const h=+o.hc>0?+o.hc:o.base=='zero'?up+lz(o)-(+o.lvl||0)+dip(o)-gt:H-gt-gb-(obj.np||fac(o)?0:+o.pr||0);
+ const wo=min(o,'w');
+ const W=fac(o)?wo:E.mount=='q'?wo+2*E.side:wo-2*E.side;
+ const z=lz(o)-dn;
+ const hl=hold&&hold.get(o.k),nn=x=>x==null?NaN:x;
+ return{W:hl?nn(hl.W):W,h:hl?nn(hl.h):h,hp:hl&&hl.p,cut:Math.max(min(o,'u')-up,min(o,'d')-dn),prof:hl?nn(hl.prof):H-h-gt-gb,wo,H,up,dn,gt,uo:min(o,'u'),dO:min(o,'d'),z:isNaN(z)?'—':(z>0?'+':'')+z};
+}
+const H0=['№','Приміщення','Поверх','Тип','Ширина','Висота','Теплий проф.','Профіль','Отвір Ш×В','Опції','Примітка'];
+let head=H0.slice();const hf=()=>head=H0.filter((_,x)=>!(obj.np&&(x==6||x==7)));
+const nums=()=>{const used=new Set(list.filter(x=>x.man).map(x=>+x.no));let n=0;return r=>{if(r.o.man)return{...r,no:+r.o.no};do n++;while(used.has(n));return{...r,no:n}}};
+const nn=v=>isNaN(v)?'—':v;
+const rows=()=>list.map((o,i)=>({o,i})).sort((a,b)=>a.o.floor-b.o.floor||a.i-b.i).map(nums()).sort((a,b)=>a.no-b.no||a.i-b.i).map(({o,i,no})=>{const c=calc(o);return{i,c,w:warns(o,c),v:[no,o.name,o.floor,o.type,o.sec.map((k,j)=>S[k]+(k>0&&k<6?((o.dr||[])[j]?' назовні':' всередину'):'')+((o.th||[])[j]?' (фр. '+o.th[j]+' '+S[(o.tt||[])[j]||0]+')':'')).join(' | '),c.W,nn(c.h),fac(o)?'—':nn(c.prof),ptype(o,c),c.wo+'×'+(c.uo+c.dO),c.up+' / '+c.dn,c.z,opts(o),(o.note||'').replace(/\s+/g,' ')].filter((_,x)=>![4,10,11,...(obj.np?[7,8]:[])].includes(x))}});
+function table(){
+ hf();
+ info();
+ pfUI();
+ $('mt').innerHTML=ralHTML()+' · <b>Монтаж:</b> '+(obj.mount=='q'?'у чверть (нахльост ':'із зазорами (')+obj.side+' на сторону, зверху '+obj.gt+', знизу '+obj.gb+') · <b>Матеріали:</b> '+mtxt()+ovrA().map(s=>' · '+s).join('')+(obj.np?' · <b>Без теплого профілю</b>':'');
+ $('sk').innerHTML=list.length?(()=>{const R=rows(),K=Math.min(...R.map(r=>Math.min(230/Math.max(r.c.wo,r.c.W),220/(r.c.uo+r.c.dO))));return R.map(r=>sketch(r,K)).join('')})():'';
+ if(!list.length){$('out').textContent='Ще немає отворів. Заповніть форму та натисніть «Зберегти отвір».';return}
+ $('out').innerHTML='<table><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'<th></th></tr>'+rows().map(r=>'<tr>'+r.v.map((v,k)=>`<td${head[k]=='Теплий проф.'&&r.c.prof<0?' class="bad"':/^(Ширина|Висота|Теплий)/.test(head[k])?' class="big"':''}>${esc(v)}</td>`).join('')+`<td><button data-e="${r.i}">Змінити</button> <button data-x="${r.i}">Видалити</button></td></tr>`).join('')+'</table>'+rows().filter(r=>r.w.length).map(r=>`<p class="bad" style="margin:8px 0 0">№${esc(r.v[0])}: ${esc(r.w.join('; '))}.</p>`).join('');
+}
+function clear(){edit=-1;$('ft').textContent='Новий отвір';['name','d','u','w','hc','note'].forEach(k=>$(k).value='');['oc','os','og','oa','oh','ol','ms'].forEach(k=>$(k).checked=false);$('lk').value='';$('sill').selectedIndex=0;$('lvl').value=0;$('sink').value=0;$('pr').value=30;$('at').checked=$('ab').checked=true;$('base').value=$('type').value=='Вікно'?'open':'zero';dr=[];$('no').value='';sec=[0];cw=[];th=[];tt=[];sections()}
+$('reset').onclick=clear;
+$('save').onclick=()=>{
+ const o={at:$('at').checked,ab:$('ab').checked,sec:[...sec],cw:cw.slice(0,sec.length),th:th.slice(0,sec.length),tt:tt.slice(0,sec.length),dr:dr.slice(0,sec.length),oc:$('oc').checked,os:$('os').checked,og:$('og').checked,oa:$('oa').checked,oh:$('oh').checked,ol:$('ol').checked,ms:$('ms').checked};F.forEach(k=>o[k]=$(k).value);o.man=o.no!=='';norm(o);
+ if(['d','u','w'].some(p=>!isFinite(min(o,p)))){$('msg').textContent='Введіть розміри вниз, вгору та ширину.';return}
+ $('msg').textContent='';if(edit<0)list.push(o);else list[edit]={...list[edit],...o};store();clear();table();
+};
+$('out').onclick=e=>{const b=e.target,d=b.dataset;
+ if(d.e){edit=+d.e;const o=list[edit];F.forEach(k=>$(k).value=o[k]??DEF[k]);$('no').value=o.man?o.no:'';$('at').checked=o.at;$('ab').checked=o.ab;sec=[...o.sec];cw=[...(o.cw||[])];th=[...(o.th||[])];tt=[...(o.tt||[])];dr=[...(o.dr||[])];['oc','os','og','oa','oh','ol','ms'].forEach(k=>$(k).checked=!!o[k]);sections();info();$('ft').textContent='Редагування отвору';scrollTo(0,0)}
+ if(d.x){if(b.textContent=='Видалити'){b.textContent='Точно видалити?';return}list.splice(+d.x,1);store();clear();table()}
+};
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
+const dump=()=>JSON.stringify({kind:'zamir',fmt:FMT,app:APP,rec:R});
+const fname=()=>['zamir',hd.n,hd.c,lastRev(R)&&isIssued()?'red'+lastRev(R).n:'',hd.dt||today()].filter(Boolean).join('-').replace(/[^\p{L}\d.-]+/gu,'_');
+$('sv').onclick=()=>{store();dl(fname()+'.json',dump(),'application/json')};
+const gdQr=()=>{try{const u=new URL(hd.g);u.searchParams.delete('usp');return u.href}catch(e){return hd.g||''}};
+const qrBox=(u,t)=>u?`<div class="q"><a href="${esc(u)}">${qrSvg(u)}</a><div>${t}</div></div>`:'';
+function printHTML(){const R=rows(),W=R.filter(r=>r.w.length);
+ return `<h2>Замір <small>${esc(revLabel())}</small></h2><div class="hb"><div class="card"><h3>Об’єкт</h3>${hdHTML()}<div>${ralHTML()}</div></div>${qrBox(qrUrl(),'Карта')}${qrBox(gdQr(),'Фото об’єкта')}<div class="card"><h3>Монтаж</h3><div>${obj.mount=='q'?'У чверть, нахльост':'Із зазорами'} ${obj.side} на сторону, зверху ${obj.gt}, знизу ${obj.gb}</div><div>Матеріали: ${mtxt()}</div>${obj.np?'<div>Без теплого профілю</div>':''}${ovrA().map(s=>`<div>${s}</div>`).join('')}</div></div>`
+ +`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.v.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+ +W.map(r=>`<p class="bad">№${esc(r.v[0])}: ${esc(r.w.join('; '))}.</p>`).join('')
+ +($('pf').innerHTML?`<h3>Теплий профіль на об’єкті</h3>${$('pf').innerHTML}`:'')
+ +`<h3>Ескізи</h3><div class="g">${$('sk').innerHTML}</div>`}
+const T0=document.title;
+window.addEventListener('beforeprint',()=>{$('prt').innerHTML=!R?'<h2>Відкрийте замір, щоб надрукувати</h2>':list.length?printHTML():'<h2>Немає отворів</h2>';if(R)document.title=fname()});
+window.addEventListener('afterprint',()=>{document.title=T0});
+$('ex').onclick=()=>{$('cm').textContent='У вікні друку оберіть «Зберегти як PDF».';window.print()};
+$('copy').onclick=()=>{
+ const t=[head,...rows().map(r=>r.v)].map(r=>r.join('\t')).join('\n');
+ const fail=()=>{$('ta').hidden=false;$('ta').value=t;$('ta').select();$('cm').textContent='Скопіюйте текст нижче вручну.'};
+ try{navigator.clipboard.writeText(t).then(()=>$('cm').textContent='Скопійовано, вставте в Excel.',fail)}catch(e){fail()}
+};
+/* ===== База, формати, ревізії ===== */
+const APP='1.1',FMT=2,DAY=864e5;
+const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function norm(o){if(o.type=='Двері'){o.base='zero';o.lvl='0'}if(o.type=='Розсувна система'&&+o.lvl<0){o.sink=-o.lvl;o.lvl='0'}}
+/* MIG[n] переводить дані формату n у формат n+1. Старі кроки не змінювати, лише додавати нові. */
+const MIG={1(d,notes){
+ const f0=(d.list||[])[0]||{};d.floors=d.floors||{};d.hd=d.hd||{};
+ d.obj={...OBJ0,...(d.obj||(f0.side!==undefined?{mount:f0.mount,side:+f0.side,gt:+f0.gt,gb:+f0.gb}:{}))};
+ const noSink=[];
+ d.list=(d.list||[]).map((x,i)=>{const o={...x,k:x.k||uid()};
+  if(o.d===undefined){for(const p of ['d','u','w']){const a=[1,2,3].map(j=>o[p+j]).filter(v=>v!==''&&v!==undefined);o[p]=a.length?Math.min(...a):''}if(o.wm)o.w=o.wm;for(const z of ['d1','d2','d3','u1','u2','u3','w1','w2','w3','wm'])delete o[z]}
+  for(const z of ['mount','side','gt','gb'])delete o[z];
+  if(o.fl&&!d.floors[o.floor])d.floors[o.floor]={m:'laser',v:+o.fl};delete o.fl;
+  norm(o);if(!o.man)delete o.no;
+  if(sinks(o.type)&&o.sink===undefined)noSink.push(i+1);
+  for(const [q,v] of Object.entries({floor:'1',name:'',type:'Вікно',hc:'',pr:'30',at:true,ab:true,sec:[0],...DEF}))if(o[q]===undefined)o[q]=v;
+  return o});
+ if(d.list.length)notes.push('Розміри перераховано програмою '+APP+'. Звірте їх із раніше надрукованим PDF.');
+ if(noSink.length)notes.push('Поле «Нижче нуля підлоги» нове, взято 0. Перевірте двері та розсувні (за порядком внесення): '+noSink.join(', ')+'.');
+}};
+function upgrade(raw,from){const d=clone(raw),notes=[];for(let f=from;f<FMT;f++)MIG[f](d,notes);return{d,notes}}
+/* Чого ця програма не розуміє: не стираємо, а показуємо */
+const KNOW={list:[...F,'k','man','at','ab','sec','cw','th','tt','dr','oc','os','og','oa','oh','ol','ms'],hd:[...Object.values(HF),'pn','auto'],floor:['m','v','z','mt','sd','tp','bt'],opt:id=>[...$(id).options].map(x=>x.value)};
+function check(d){const a=[],unk=new Set(),mis=(v,id)=>v!==undefined&&v!==''&&!KNOW.opt(id).includes(String(v));
+ d.list.forEach((o,i)=>{const n='№'+(o.man?o.no:i+1)+(o.name?' ('+o.name+')':'');
+  if(mis(o.type,'type'))a.push(`${n}: невідомий тип «${o.type}», розміри можуть бути неправильні.`);
+  if(mis(o.lk,'lk'))a.push(`${n}: невідомий циліндр «${o.lk}».`);
+  if(mis(o.sill,'sill'))a.push(`${n}: невідомий поріг «${o.sill}».`);
+  if(mis(o.base,'base'))a.push(`${n}: невідоме значення «Низ конструкції».`);
+  if(!Array.isArray(o.sec)||o.sec.some(t=>!T[t]))a.push(`${n}: невідомий тип секції, ескіз неповний.`);
+  for(const [p,t] of [['d','вниз'],['u','вгору'],['w','ширина']])if(!isFinite(min(o,p)))a.push(`${n}: немає розміру «${t}».`);
+  Object.keys(o).forEach(q=>KNOW.list.includes(q)||unk.add(q))});
+ Object.keys(d.obj).forEach(q=>q in OBJ0||unk.add(q));Object.keys(d.hd).forEach(q=>KNOW.hd.includes(q)||unk.add(q));
+ Object.values(d.floors).forEach(f=>Object.keys(f).forEach(q=>KNOW.floor.includes(q)||unk.add(q)));
+ if(mis(d.obj.mount,'om'))a.push(`Невідомий вид монтажу «${d.obj.mount}».`);if(mis(d.obj.fx,'mfx'))a.push(`Невідоме кріплення «${d.obj.fx}».`);
+ if(unk.size)a.push(`Поля, яких ця версія програми не знає: ${[...unk].join(', ')}. Вони збережені, але в розрахунку не враховані.`);
+ return a}
+
+let R=null,hold=null,recs=[],flt='all';const seen=new Map();
+const db=new Promise((ok,no)=>{const q=indexedDB.open('zamiry',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=(mode,fn)=>db.then(d=>new Promise((ok,no)=>{const t=d.transaction('recs',mode),q=fn(t.objectStore('recs'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+function fail(m){$('err').textContent=m;$('err').hidden=!m}
+/* запис із захистом: новішу копію з іншої вкладки не затираємо */
+function put(rec){const was=seen.get(rec.id)||0,copy=clone(rec);let clash=false;seen.set(rec.id,rec.updated);
+ return tx('readwrite',s=>{const g=s.get(rec.id);g.onsuccess=()=>{if(g.result&&g.result.updated>was)clash=true;else s.put(copy)}}).then(()=>{if(clash){seen.set(rec.id,was);fail('Цей замір змінено в іншій вкладці, тому зміни звідси не записуються. Збережіть їх у файл і відкрийте замір заново.')}})
+ .catch(e=>fail('Не вдалося записати в базу ('+(e&&e.name||'помилка')+'). Збережіть замір у файл, щоб не втратити.'))}
+const touch=rec=>{rec.updated=Math.max(Date.now(),(rec.updated||0)+1);return rec};
+const all=()=>tx('readonly',s=>s.getAll()).then(a=>{a.forEach(r=>seen.set(r.id,r.updated));return a});
+
+const snap=()=>clone(rows().map(r=>({k:list[r.i].k,no:r.v[0],W:r.c.W,h:r.c.h,prof:r.c.prof,p:ptype(list[r.i],r.c)})));
+const data=()=>({list,floors,obj,hd});
+function store(){if(!R)return;list.forEach(o=>o.k=o.k||uid());R.data=clone(data());if(!hold){R.calc=snap();R.app=APP}if(R.revs.length&&R.status!='done')R.status=isIssued()?'issued':'draft';touch(R);put(R);bar()}
+const diffs=(a,b)=>{const m=new Map(b.map(x=>[x.k,x])),v=x=>x==null?'—':x,o=[];a.forEach(x=>{const y=m.get(x.k);if(!y)return;const t=[['ширина','W'],['висота','h'],['теплий профіль','prof'],['тип профілю','p']].filter(([,q])=>x[q]!==y[q]).map(([n,q])=>`${n} ${v(x[q])} → ${v(y[q])}`);if(t.length)o.push(`№${y.no}: ${t.join(', ')}`)});return o};
+const lastRev=r=>r.revs[r.revs.length-1];
+const isIssued=()=>{const l=lastRev(R);return!!l&&J(l.data)==J(data())&&J(l.rows)==J(snap())};
+const revLabel=()=>{const l=lastRev(R);return!l?'Чернетка':isIssued()?`Редакція ${l.n} від ${dmy(l.ts)}`:`Чернетка, є зміни після ред. ${l.n}`};
+const ST={draft:'Чернетка',issued:'У виробництві',done:'Змонтовано'};
+
+function mk(d,extra={}){const t=Date.now();return{id:uid(),fmt:FMT,app:APP,created:t,updated:t,status:'draft',trash:0,data:d,calc:null,revs:[],notes:[],orig:null,...extra}}
+function load(rec){fail('');R=rec;hold=null;let up=false;
+ if(rec.fmt<FMT){const old={fmt:rec.fmt,app:rec.app,data:clone(rec.data)},u=upgrade(rec.data,rec.fmt);rec.orig=old;rec.data=u.d;rec.notes=[...(rec.notes||[]),...u.notes];rec.fmt=FMT;up=true}
+ const d=clone(rec.data);list=d.list;floors=d.floors;obj={...OBJ0,...d.obj};hd=d.hd;
+ if(rec.calc&&diffs(rec.calc,snap()).length){hold=new Map(rec.calc.map(x=>[x.k,x]))}
+ if(up){if(!rec.calc)rec.calc=snap();touch(rec);put(rec)}
+ $('floor').value=list.length?list[list.length-1].floor:1;$('hmsg').textContent=$('cm').textContent=$('msg').textContent='';
+ hdUI();objUI();clear();table();bar()}
+function bar(){if(!R)return;const l=lastRev(R),iss=isIssued(),w=rows().filter(r=>r.w.length).length;
+ $('ttl').textContent=hd.c||'Новий замір';$('stt').textContent=R.status=='done'?ST.done:revLabel();$('stt').className='tag '+(R.status=='done'?'done':iss?'issued':'draft');
+ const b=$('iss');b.hidden=iss||!list.length||R.status=='done';if(!b.dataset.s)b.textContent=`Видати у виробництво (ред. ${l?l.n+1:1})`;
+ $('don').hidden=!l;$('don').textContent=R.status=='done'?'Повернути в роботу':'Позначити як змонтовано';
+ $('rvs').hidden=!R.revs.length;$('rvl').innerHTML=R.revs.slice().reverse().map(r=>`<div class="row"><span>Ред. ${r.n} · ${dmy(r.ts)} · конструкцій: ${r.rows.length} · програма ${esc(r.app)}</span><button data-r="${r.n}">Відкрити як копію</button></div>`).join('');
+ let h='';
+ if(hold){const now=hold;hold=null;const df=diffs([...now.values()],snap());hold=now;h+=`<div class="note"><b>Після оновлення програми розрахунок дає інші розміри</b><p>Замір збережено в програмі ${esc(R.app)}. Зараз показано старі розміри. Поки ви не вирішите, конструкції змінювати не можна.</p><ul>${df.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-n="take">Прийняти нові розміри</button></div></div>`}
+ const nt=[...(R.notes||[])],ck=check(data());
+ if(nt.length)h+=`<div class="note"><b>Замір перенесено зі старішої версії</b><ul>${nt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button data-n="ok">Перевірено</button>${R.orig?'<button data-n="orig">Зберегти оригінал у файл</button>':''}</div></div>`;
+ if(ck.length)h+=`<div class="note"><b>Не все вдалося відобразити</b><ul>${ck.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ $('nts').innerHTML=h;['sSet','sFl','sNew'].forEach(i=>$(i).inert=!!hold);$('ed').classList.toggle('held',!!hold)}
+$('nts').onclick=e=>{const a=e.target.dataset.n;if(!a)return;
+ if(a=='take'){hold=null;store();table();bar()}
+ if(a=='ok'){R.notes=[];touch(R);put(R);bar()}
+ if(a=='orig')dl(fname()+'-oryginal.json',J({...R.orig.data,fmt:R.orig.fmt}),'application/json')};
+/* кнопка, що перепитує */
+function twice(b,q,fn){if(b.dataset.s){clearTimeout(+b.dataset.s);b.dataset.s='';b.textContent=b.dataset.t;fn();return}b.dataset.t=b.textContent;b.textContent=q;b.dataset.s=setTimeout(()=>{b.dataset.s='';b.textContent=b.dataset.t},6000)}
+const formDirty=()=>['d','u','w'].some(k=>$(k).value!=='');
+$('iss').onclick=()=>{const go=()=>{const l=lastRev(R);store();R.revs.push({n:l?l.n+1:1,ts:Date.now(),app:R.app,data:clone(data()),rows:snap()});R.status='issued';touch(R);put(R);$('iss').dataset.s='';bar()};
+ const q=[],w=rows().filter(r=>r.w.length).length;if(formDirty())q.push('у формі незбережений отвір');if(w)q.push('конструкцій із попередженнями: '+w);if(!ralTxt())q.push('немає RAL');if(hold)q.push('розміри зі старої версії');
+ q.length||$('iss').dataset.s?twice($('iss'),`Все одно видати? ${q.join(', ')}`,go):go()};
+$('don').onclick=()=>{R.status=R.status=='done'?'issued':'done';touch(R);put(R);bar()};
+$('rvl').onclick=e=>{const n=+e.target.dataset.r;if(!n)return;const v=R.revs.find(r=>r.n==n),d=clone(v.data);d.hd.c=`${d.hd.c||'Без назви'} (копія ред. ${n})`;const c=mk(d,{app:v.app,calc:clone(v.rows)});put(c).then(()=>location.hash='z='+c.id)};
+$('back').onclick=()=>{const go=()=>location.hash='';formDirty()?twice($('back'),'У формі незбережений отвір. Вийти без нього?',go):go()};
+
+/* ===== Стартова сторінка ===== */
+const title=r=>(r.data&&r.data.hd&&r.data.hd.c)||'Без назви';
+const stOf=r=>r.trash?'trash':r.status in ST?r.status:'draft';
+function home(){const cnt={all:0,draft:0,issued:0,done:0,trash:0};recs.forEach(r=>{cnt[stOf(r)]++;if(!r.trash)cnt.all++});if(!cnt[flt])flt='all';
+ $('fl').innerHTML=Object.entries({all:'Усі',draft:'Чернетки',issued:'У виробництві',done:'Змонтовано',trash:'Кошик'}).filter(([k])=>k=='all'||cnt[k]).map(([k,t])=>`<button data-f="${k}" aria-pressed="${flt==k}">${t} <small>${cnt[k]}</small></button>`).join('');
+ const q=$('q').value.trim().toLowerCase(),L=recs.filter(r=>flt=='trash'?r.trash:!r.trash&&(flt=='all'||stOf(r)==flt)).filter(r=>{const h=(r.data||{}).hd||{};return!q||[h.c,h.p,h.a,h.n].join(' ').toLowerCase().includes(q)}).sort((a,b)=>b.updated-a.updated);
+ $('ls').innerHTML=L.map(r=>{const h=(r.data||{}).hd||{},l=(r.data||{}).list||[],rv=(r.revs||[]).length,s=stOf(r);return`<div class="rec"><a href="#z=${esc(r.id)}"><b>${esc(title(r))}</b>${h.n?` <span>№${esc(h.n)}</span>`:''}<div>${esc(h.a||'Адресу не вказано')}</div></a><div class="meta"><span class="tag ${s}">${r.trash?'У кошику':ST[s]}${rv?(s=='draft'?', зміни після ред. ':' · ред. ')+r.revs[rv-1].n:''}</span><span>Замір ${h.dt?esc(h.dt.split('-').reverse().join('.')):dmy(r.created)}</span><span>Конструкцій: ${l.length}</span><span>Змінено ${dmy(r.updated)}</span></div><div class="row">${r.trash?`<button data-a="undo" data-id="${esc(r.id)}">Відновити</button><button data-a="kill" data-id="${esc(r.id)}">Видалити назавжди</button>`:`<button data-a="copy" data-id="${esc(r.id)}">Копіювати</button><button data-a="del" data-id="${esc(r.id)}">У кошик</button>`}</div></div>`}).join('')||`<p class="empty">${recs.length?'Нічого не знайдено.':'Замірів ще немає. Почніть новий або відкрийте збережений раніше файл .json.'}</p>`;
+ let bk=0;try{bk=+localStorage.getItem('zamiry_bk')||0}catch(e){}
+ const late=recs.some(r=>r.updated>bk)&&Date.now()-(bk||Math.min(...recs.map(r=>r.created)))>7*DAY;
+ $('bkt').textContent=!recs.length?'':(bk?'Остання копія бази: '+dmy(bk)+'.':'Копії бази ще не було.')+(late?' Час зробити нову.':'');$('bkt').className=late?'bad':''}
+const refresh=()=>all().then(a=>{recs=a;home()}).catch(e=>{fail('База в цьому браузері недоступна ('+(e&&e.name||'помилка')+'). Заміри не збережуться, зберігайте їх у файл.');home()});
+$('q').oninput=home;$('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;home()}};
+$('nw').onclick=()=>{const r=mk({list:[],floors:{},obj:{...OBJ0},hd:{dt:today()}});fresh=r;location.hash='z='+r.id};
+$('ls').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=recs.find(x=>x.id==b.dataset.id),a=b.dataset.a;
+ if(a=='del'||a=='undo'){r.trash=a=='del'?Date.now():0;touch(r);put(r).then(refresh)}
+ if(a=='kill')twice(b,'Точно видалити назавжди?',()=>tx('readwrite',s=>s.delete(r.id)).then(refresh));
+ if(a=='copy'){const c=clone(r),h=(c.data||{}).hd||{};c.id=uid();c.created=c.updated=Date.now();c.status='draft';c.revs=[];if(c.data)c.data.hd={c:(h.c||'Без назви')+' (копія)',dt:today(),...(h.r?{r:h.r}:{}),...(h.ri?{ri:h.ri}:{})};put(c).then(refresh)}};
+$('bk').onclick=()=>all().then(a=>{dl('zamiry-baza-'+today()+'.json',J({kind:'zamiry-base',fmt:FMT,app:APP,ts:Date.now(),recs:a}),'application/json');try{localStorage.setItem('zamiry_bk',Date.now())}catch(e){}home()});
+$('op').onclick=()=>$('fi').click();
+/* імпорт: файл заміру (старий чи новий) або вся база. Нічого не затираємо мовчки. */
+async function take(txt){const j=JSON.parse(txt);
+ if(Array.isArray(j.list)){const c=mk({list:j.list,floors:j.floors,obj:j.obj,hd:j.hd},{fmt:1,app:'до 1.0'});await put(c);return{n:1,u:0,s:0,id:c.id}}
+ const L=j.kind=='zamiry-base'?j.recs:j.kind=='zamir'?[j.rec]:null;if(!Array.isArray(L))throw new Error('невідомий файл');
+ const m=new Map((await all()).map(r=>[r.id,r])),o={n:0,u:0,s:0,id:null};
+ for(const r of L){if(!r||!r.id||!r.data||!r.fmt)throw new Error('пошкоджений запис');const c=m.get(r.id);o.id=r.id;
+  if(!c){await put(r);o.n++}else if(c.updated==r.updated)o.s++;
+  else{const[nw,old]=r.updated>c.updated?[r,c]:[c,r];await put({...clone(old),id:uid(),trash:Date.now()});if(nw===r){await put(r);o.u++}else o.s++}}
+ if(L.length!=1)o.id=null;return o}
+$('fi').onchange=async e=>{const f=[...e.target.files],m=[];e.target.value='';let id=null;for(const x of f)try{const o=await take(await x.text());id=f.length==1?o.id:null;m.push(`${x.name}: додано ${o.n}, оновлено ${o.u}, без змін ${o.s}`+(o.u?'. Попередні версії в кошику':''))}catch(er){m.push(`${x.name}: не вдалося відкрити (${er.message})`);id=null}
+ $('him').textContent=m.join('. ');await refresh();if(id)location.hash='z='+id};
+
+/* ===== Встановлення та оновлення (лише на сайті) ===== */
+let insE=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();insE=e;$('ins').hidden=false});
+window.addEventListener('appinstalled',()=>$('ins').hidden=true);
+$('ins').onclick=async()=>{if(!insE)return;insE.prompt();await insE.userChoice;insE=null;$('ins').hidden=true};
+if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){let asked=false;
+ const offer=w=>{$('upd').hidden=false;const go=()=>{asked=true;w.postMessage('go')};$('updb').onclick=()=>R&&formDirty()?twice($('updb'),'У формі незбережений отвір. Все одно оновити?',go):go()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{
+  const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)offer(w)});
+  if(g.waiting&&navigator.serviceWorker.controller)offer(g.waiting);watch(g.installing);g.addEventListener('updatefound',()=>watch(g.installing));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})}).catch(()=>{})}
+
+/* ===== Перехід між екранами ===== */
+let fresh=null;
+async function route(){const id=(location.hash.match(/^#z=(.+)$/)||[])[1];let rec=null;
+ if(id){rec=fresh&&fresh.id==id?fresh:await tx('readonly',s=>s.get(id)).catch(()=>null);if(rec&&rec!==fresh)seen.set(id,rec.updated)}
+ fresh=null;fail('');
+ if(rec&&rec.fmt>FMT){$('him').textContent=`«${title(rec)}» створено новішою версією програми (${rec.app}). Ця версія ${APP} його не відкриває, щоб не зіпсувати. Відкрийте новіший файл програми.`;rec=null;history.replaceState(null,'',location.pathname+location.search)}
+ $('hm').hidden=!!rec;$('ed').hidden=!rec;scrollTo(0,0);
+ if(rec){$('him').textContent='';load(rec)}else{R=null;hold=null;await refresh()}}
+window.addEventListener('hashchange',route);
+(async()=>{$('ver').textContent='Програма '+APP+' · формат даних '+FMT;
+ try{const L=JSON.parse(localStorage.getItem(KEY)||'[]'),h=JSON.parse(localStorage.getItem(KEY+'h')||'{}');
+  if((L.length||h.c)&&!localStorage.getItem(KEY+'moved')){const o=localStorage.getItem(KEY+'o');await tx('readwrite',s=>s.put(mk({list:L,floors:JSON.parse(localStorage.getItem(KEY+'f')||'{}'),obj:o?JSON.parse(o):undefined,hd:h},{fmt:1,app:'до 1.0'})));localStorage.setItem(KEY+'moved','1');$('him').textContent='Ваш останній розрахунок зі старої версії перенесено в базу.'}
+ }catch(e){}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ route()})();
+</script></body></html>
