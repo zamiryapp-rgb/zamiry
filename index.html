@@ -146,8 +146,8 @@ body{background:#fff;color:#231f1f;font:13px/1.35 "Helvetica Neue",Helvetica,Ari
 <section id="sFl" class="tB"><h2>Поверх і нуль підлоги</h2>
 <div class="g">
 <label>Поверх<input id="floor" type="number" value="1"></label>
-<label>Як задати нуль<select id="zm"><option value="laser">Від лазера</option><option value="raise">Від чорнової</option></select></label>
-<label>Значення, мм<input id="zv" type="number" value="1400"></label>
+<label>Як задати нуль<select id="zm"><option value="raise">Від чорнової</option><option value="laser">Від лазера</option></select></label>
+<label>Значення, мм<input id="zv" type="number" value="0"></label>
 </div>
 <div id="zi" role="status"></div>
 <details id="fdt"><summary>Інші зазори або монтаж на цьому поверсі</summary><div class="g">
@@ -218,10 +218,14 @@ const sinks=t=>t=='Двері'||t=='Розсувна система';
 const DEF={base:'open',lvl:0,sill:'З порогом',note:'',lk:'',sink:0};
 let floors={},hd={},obj={mount:'gap',side:10,gt:10,gb:10,tx:false,ti:false,tp:true,fx:'',pl:'',si:false,sx:false,np:false};
 const OBJ0={mount:'gap',side:10,gt:10,gb:10,tx:false,ti:false,tp:true,fx:'',pl:'',si:false,sx:false,np:false};
-const zf=n=>{const f=floors[n]||{};return{...f,m:f.m||'laser',v:f.v??1400}};
-const zset=n=>{const f=floors[n];return!!f&&f.v!==''&&(f.z||f.m=='raise'||(f.v!==undefined&&f.v!=1400))};
-const lz=o=>{const f=zf(o.floor);if(f.v==='')return NaN;if(f.m=='laser')return f.v;const a=list.filter(x=>x.floor===o.floor&&x.base=='zero').map(x=>min(x,'d'));return a.length?Math.min(...a)-f.v:NaN};
-function info(){const n=$('floor').value,f=zf(n),L=lz({floor:n});$('zm').value=f.m;$('zv').value=f.v;$('fm').value=f.mt||'';$('fsd').value=f.sd??'';$('ftp').value=f.tp??'';$('fbt').value=f.bt??'';if(f.mt||[f.sd,f.tp,f.bt].some(x=>x!==undefined&&x!==''))$('fdt').open=true;else if(n!==info.n)$('fdt').open=false;info.n=n;$('ftn').textContent=' · поверх '+(n||'?');$('fsd').placeholder=obj.side;$('ftp').placeholder=obj.gt;$('fbt').placeholder=obj.gb;$('zi').textContent=f.v===''?'Введіть значення нуля.':isNaN(L)?'Нуль порахується, коли додасте на цьому поверсі конструкцію від чистової підлоги.':'Нуль чистової підлоги: '+L+' мм нижче лазера.'+(zset(n)?'':' Це значення за замовчуванням, вкажіть своє.');$('zv').parentNode.firstChild.textContent=f.m=='raise'?'Підйом підлоги, мм':'Нижче лазера, мм';$('zi').className=zset(n)?'':'bad'}
+/* Без налаштувань нуль рахується від чорнової з підйомом 0. До 1.5.3 було 1400 від лазера: поверхи старих замірів,
+   де нуль не вписували (oldZ), лишаються з ним, щоб видані розміри не змінилися. */
+let oldZ=new Set();
+const zf=n=>{const f=floors[n]||{},old=oldZ.has(String(n)),m=f.m||(old||f.v!==undefined?'laser':'raise');return{...f,m,v:f.v??(old?1400:0)}};
+const fillZ=()=>list.forEach(({floor:n})=>{const f=floors[n]||{};if(f.m===undefined||f.v===undefined){const z=zf(n);floors[n]={...f,m:z.m,v:z.v}}});
+const zset=n=>{const f=zf(n);return f.v!==''&&(f.m=='raise'||f.v>0&&(!!f.z||f.v!=1400))};
+const lz=o=>{const f=zf(o.floor);if(f.v==='')return NaN;if(f.m=='laser')return f.v>0?f.v:NaN;const a=list.filter(x=>x.floor===o.floor&&x.base=='zero').map(x=>min(x,'d'));return a.length?Math.min(...a)-f.v:NaN};
+function info(){const n=$('floor').value,f=zf(n),L=lz({floor:n});$('zm').value=f.m;$('zv').value=f.v;$('fm').value=f.mt||'';$('fsd').value=f.sd??'';$('ftp').value=f.tp??'';$('fbt').value=f.bt??'';if(f.mt||[f.sd,f.tp,f.bt].some(x=>x!==undefined&&x!==''))$('fdt').open=true;else if(n!==info.n)$('fdt').open=false;info.n=n;$('ftn').textContent=' · поверх '+(n||'?');$('fsd').placeholder=obj.side;$('ftp').placeholder=obj.gt;$('fbt').placeholder=obj.gb;$('zi').textContent=f.v===''?'Введіть значення нуля.':f.m=='laser'?(!(f.v>0)?'Впишіть, на скільки міліметрів нуль чистової підлоги нижче лазера. Поки тут 0, висота не рахується.':`Нуль чистової підлоги: ${f.v} мм нижче лазера.`+(zset(n)?'':' Це число підставила стара версія програми, перевірте його.')):(isNaN(L)?'Нуль порахується від найвищої точки чорнової, коли додасте на цьому поверсі конструкцію від підлоги.':`Нуль чистової підлоги: ${L} мм нижче лазера`+(f.v>0?`, на ${f.v} вище найвищої точки чорнової.`:', це найвища точка чорнової.'))+(f.v>0?'':' Якщо підлога підніметься, впишіть підйом.');$('zv').parentNode.firstChild.textContent=f.m=='raise'?'Підйом підлоги, мм':'Нижче лазера, мм';$('zi').className=zset(n)?'':'bad'}
 const HF={hcust:'c',hph:'p',had:'a',hnum:'n',hmap:'m',hgd:'g',hral:'r',hrali:'ri',hdt:'dt'};
 const ral=v=>/^\d{4}$/.test(v)?'RAL '+v:v;
 const ralTxt=()=>{const a=(hd.r||'').trim(),b=(hd.ri||'').trim();return !a&&!b?'':!b||a==b?ral(a):`${a?ral(a):'не вказано'} зовні / ${ral(b)} всередині`};
@@ -253,7 +257,7 @@ function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=o
 const mounts=()=>[obj.mount,...Object.values(floors).map(f=>f.mt).filter(Boolean)];
 function mtxt(mt=obj.mount){const q=mt=='q',a=[];if(obj.tx&&!q)a.push('стрічка зовнішня');if(obj.ti)a.push('стрічка внутрішня');if(q&&obj.tp!==false)a.push('ПСУС');if(obj.fx=='plates')a.push('монтажні пластини'+(obj.pl?' '+obj.pl+' мм':''));if(obj.fx=='through')a.push('наскрізний монтаж');if(obj.si)a.push('герметизація внутрішня');if(obj.sx)a.push('герметизація зовнішня');return a.join(', ')||'не вибрано'}
 ['om','osd','otp','obt','mtx','mti','mtp','mfx','mpl','msi','msx','mnp'].forEach(k=>$(k).onchange=()=>{obj=Object.assign(obj,{si:$('msi').checked,sx:$('msx').checked,np:$('mnp').checked,tx:$('mtx').checked,ti:$('mti').checked,tp:$('mtp').checked,fx:$('mfx').value,pl:$('mpl').value,mount:$('om').value,side:Math.abs(+$('osd').value),gt:Math.abs(+$('otp').value),gb:Math.abs(+$('obt').value)});objUI();store();table()});
-['zm','zv','fm','fsd','ftp','fbt'].forEach(k=>$(k).onchange=()=>{const n=$('floor').value,v=x=>$(x).value===''?'':Math.abs(+$(x).value),was=zf(n);if(k=='zm')$('zv').value='';floors[n]={...floors[n],m:$('zm').value,v:v('zv'),z:k=='zv'||(k!='zm'&&!!was.z),mt:$('fm').value,sd:v('fsd'),tp:v('ftp'),bt:v('fbt')};store();objUI();table()});
+['zm','zv','fm','fsd','ftp','fbt'].forEach(k=>$(k).onchange=()=>{const n=$('floor').value,v=x=>$(x).value===''?'':Math.abs(+$(x).value),was=zf(n);if(k=='zm'||$('zv').value==='')$('zv').value=0;floors[n]={...floors[n],m:$('zm').value,v:v('zv'),z:k=='zv'||(k!='zm'&&!!was.z),mt:$('fm').value,sd:v('fsd'),tp:v('ftp'),bt:v('fbt')};store();objUI();table()});
 $('type').onchange=()=>{$('base').value=$('type').value=='Вікно'?'open':'zero';if($('type').value!='Вікно')$('lvl').value=0;vis()};
 $('base').onchange=()=>{vis();draw()};
 $('dab').onchange=()=>{vis();draw()};
@@ -410,7 +414,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.5.2',FMT=3,BASE=2,DAY=864e5;
+const APP='1.5.3',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -462,7 +466,7 @@ const all=()=>tx('readonly',s=>s.getAll()).then(a=>{a.forEach(r=>seen.set(r.id,r
 
 const snap=()=>clone(rows().map(r=>({k:list[r.i].k,no:r.v[0],W:r.c.W,h:r.c.h,prof:r.c.prof,p:ptype(list[r.i],r.c)})));
 const data=()=>({list,floors,obj,hd});
-function store(){if(!R)return;list.forEach(o=>o.k=o.k||uid());R.data=clone(data());R.fmt=need(R.data);if(!hold){R.calc=snap();R.app=APP}if(R.revs.length&&R.status!='done')R.status=isIssued()?'issued':'draft';touch(R);put(R);bar()}
+function store(){if(!R)return;list.forEach(o=>o.k=o.k||uid());fillZ();R.data=clone(data());R.fmt=need(R.data);if(!hold){R.calc=snap();R.app=APP}if(R.revs.length&&R.status!='done')R.status=isIssued()?'issued':'draft';touch(R);put(R);bar()}
 const diffs=(a,b)=>{const m=new Map(b.map(x=>[x.k,x])),v=x=>x==null?'—':x,o=[];a.forEach(x=>{const y=m.get(x.k);if(!y)return;const t=[['ширина','W'],['висота','h'],['теплий профіль','prof'],['тип профілю','p']].filter(([,q])=>x[q]!==y[q]).map(([n,q])=>`${n} ${v(x[q])} → ${v(y[q])}`);if(t.length)o.push(`№${y.no}: ${t.join(', ')}`)});return o};
 const lastRev=r=>r.revs[r.revs.length-1];
 const isIssued=()=>{const l=lastRev(R);return!!l&&J(l.data)==J(data())&&J(l.rows)==J(snap())};
@@ -474,6 +478,7 @@ function mk(d,extra={}){const t=Date.now();return{id:uid(),fmt:need(d),app:APP,c
 function load(rec){$('ed').dataset.tab='';fail('');R=rec;hold=null;let up=false;
  if(rec.fmt<BASE){const old={fmt:rec.fmt,app:rec.app,data:clone(rec.data)},u=upgrade(rec.data,rec.fmt);rec.orig=old;rec.data=u.d;rec.notes=[...(rec.notes||[]),...u.notes];rec.fmt=BASE;up=true}
  const d=clone(rec.data);list=d.list;floors=d.floors;obj={...OBJ0,...d.obj};hd=d.hd;
+ oldZ=new Set(list.filter(o=>o.base=='zero'&&(floors[o.floor]||{}).v===undefined).map(o=>String(o.floor)));
  if(rec.calc&&diffs(rec.calc,snap()).length){hold=new Map(rec.calc.map(x=>[x.k,x]))}
  if(up){if(!rec.calc)rec.calc=snap();touch(rec);put(rec)}
  $('floor').value=list.length?list[list.length-1].floor:1;$('hmsg').textContent=$('cm').textContent=$('msg').textContent='';
