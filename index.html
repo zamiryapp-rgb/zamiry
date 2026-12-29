@@ -263,7 +263,7 @@ const opts=o=>{const d=o.type=='Двері';return[d&&o.zr&&'Z-рама',d&&o.oc
 function cell(x,y,w,h,t,out){
  const l=x+4,r=x+w-4,a=y+4,b=y+h-4,m=x+w/2,c=y+h/2,p=d=>`<path d="${d}"${!out&&t<6?' stroke-dasharray="9 3 2 3"':''}/>`;
  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke-width="2" style="fill:${t==8?'rgba(128,128,128,.4)':'var(--glass)'}"/>`;
- if(t==0){const q=Math.min(w,h)/12;s+=`<path d="M${m-q} ${c}H${m+q}M${m} ${c-q}V${c+q}"/>`}
+ if(t==0){const q=Math.min(10,Math.min(w,h)/2-3);if(q>1)s+=`<path d="M${m-q} ${c}H${m+q}M${m} ${c-q}V${c+q}"/>`}
  if(t==1||t==3)s+=p(`M${l} ${a}L${r} ${c}L${l} ${b}`);
  if(t==2||t==4)s+=p(`M${r} ${a}L${l} ${c}L${r} ${b}`);
  if(t>=3&&t<=5)s+=p(`M${l} ${b}L${m} ${a}L${r} ${b}`);
@@ -391,7 +391,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4.3',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.4',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
