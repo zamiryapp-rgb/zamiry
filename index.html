@@ -138,7 +138,7 @@ body{background:#fff;color:#231f1f;font:13px/1.35 "Helvetica Neue",Helvetica,Ari
 <div class="row">
 <label class="ch"><input type="checkbox" id="mtx"> Стрічка зовнішня</label>
 <label class="ch"><input type="checkbox" id="mti"> Стрічка внутрішня</label>
-<label class="ch" id="lbP"><input type="checkbox" id="mtp"> ПСУЛ</label>
+<label class="ch" id="lbP"><input type="checkbox" id="mtp"> ПСУС</label>
 <label class="ch"><input type="checkbox" id="msx"> Герметизація зовнішня</label>
 <label class="ch"><input type="checkbox" id="msi"> Герметизація внутрішня</label>
 <label class="ch"><input type="checkbox" id="mnp"> Без теплого профілю</label>
@@ -251,7 +251,7 @@ $('hv').addEventListener('click',e=>{if(e.target.id=='hfa'){fromMap(true);store(
 $('hgd').oninput=()=>{hd.g=fixUrl($('hgd').value);store();gdUI()};
 function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;vis()}
 const mounts=()=>[obj.mount,...Object.values(floors).map(f=>f.mt).filter(Boolean)];
-function mtxt(mt=obj.mount){const q=mt=='q',a=[];if(obj.tx&&!q)a.push('стрічка зовнішня');if(obj.ti)a.push('стрічка внутрішня');if(q&&obj.tp!==false)a.push('ПСУЛ');if(obj.fx=='plates')a.push('монтажні пластини'+(obj.pl?' '+obj.pl+' мм':''));if(obj.fx=='through')a.push('наскрізний монтаж');if(obj.si)a.push('герметизація внутрішня');if(obj.sx)a.push('герметизація зовнішня');return a.join(', ')||'не вибрано'}
+function mtxt(mt=obj.mount){const q=mt=='q',a=[];if(obj.tx&&!q)a.push('стрічка зовнішня');if(obj.ti)a.push('стрічка внутрішня');if(q&&obj.tp!==false)a.push('ПСУС');if(obj.fx=='plates')a.push('монтажні пластини'+(obj.pl?' '+obj.pl+' мм':''));if(obj.fx=='through')a.push('наскрізний монтаж');if(obj.si)a.push('герметизація внутрішня');if(obj.sx)a.push('герметизація зовнішня');return a.join(', ')||'не вибрано'}
 ['om','osd','otp','obt','mtx','mti','mtp','mfx','mpl','msi','msx','mnp'].forEach(k=>$(k).onchange=()=>{obj=Object.assign(obj,{si:$('msi').checked,sx:$('msx').checked,np:$('mnp').checked,tx:$('mtx').checked,ti:$('mti').checked,tp:$('mtp').checked,fx:$('mfx').value,pl:$('mpl').value,mount:$('om').value,side:Math.abs(+$('osd').value),gt:Math.abs(+$('otp').value),gb:Math.abs(+$('obt').value)});objUI();store();table()});
 ['zm','zv','fm','fsd','ftp','fbt'].forEach(k=>$(k).onchange=()=>{const n=$('floor').value,v=x=>$(x).value===''?'':Math.abs(+$(x).value),was=zf(n);if(k=='zm')$('zv').value='';floors[n]={...floors[n],m:$('zm').value,v:v('zv'),z:k=='zv'||(k!='zm'&&!!was.z),mt:$('fm').value,sd:v('fsd'),tp:v('ftp'),bt:v('fbt')};store();objUI();table()});
 $('type').onchange=()=>{$('base').value=$('type').value=='Вікно'?'open':'zero';if($('type').value!='Вікно')$('lvl').value=0;vis()};
@@ -410,7 +410,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.5.1',FMT=3,BASE=2,DAY=864e5;
+const APP='1.5.2',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
