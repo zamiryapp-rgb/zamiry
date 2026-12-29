@@ -410,7 +410,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.5.0',FMT=3,BASE=2,DAY=864e5;
+const APP='1.5.1',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -511,9 +511,11 @@ function thumb(l){const a=l.filter(o=>isFinite(min(o,'d')+min(o,'u')+min(o,'w'))
  const up=Math.max(...a.map(o=>min(o,'u'))),dn=Math.max(0,...a.map(o=>min(o,'d'))),W=a.reduce((s,o)=>s+min(o,'w'),0),gap=5*(a.length-1),k=Math.min(52/(up+dn),(250-gap)/W),y=2+up*k;let x=0;
  const p=a.map(o=>{const w=Math.max(min(o,'w')*k,2),h=Math.max((min(o,'u')+min(o,'d'))*k,1),t=`<rect x="${x+.5}" y="${y-min(o,'u')*k}" width="${w}" height="${h}" fill="var(--glass)" stroke="currentColor"/>`;x+=w+5;return t}).join('');
  return`<svg class="th" viewBox="0 0 252 ${(up+dn)*k+4}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${p}<path d="M0 ${y}H${x-4}" stroke="var(--laser)" stroke-dasharray="5 3"/></svg>`}
+/* порядок списку: день заміру, у межах дня новіший створений вище */
+const dayOf=r=>{const t=((r.data||{}).hd||{}).dt;if(t)return t;const d=new Date(r.created);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function home(){const cnt={all:0,draft:0,issued:0,done:0,trash:0};recs.forEach(r=>{cnt[stOf(r)]++;if(!r.trash)cnt.all++});if(!cnt[flt])flt='all';
  $('fl').innerHTML=Object.entries({all:'Усі',draft:'Чернетки',issued:'У виробництві',done:'Змонтовано',trash:'Кошик'}).filter(([k])=>k=='all'||cnt[k]).map(([k,t])=>`<button data-f="${k}" aria-pressed="${flt==k}">${t} <small>${cnt[k]}</small></button>`).join('');
- const q=$('q').value.trim().toLowerCase(),L=recs.filter(r=>flt=='trash'?r.trash:!r.trash&&(flt=='all'||stOf(r)==flt)).filter(r=>{const h=(r.data||{}).hd||{};return!q||[h.c,h.p,h.a,h.n].join(' ').toLowerCase().includes(q)}).sort((a,b)=>b.updated-a.updated);
+ const q=$('q').value.trim().toLowerCase(),L=recs.filter(r=>flt=='trash'?r.trash:!r.trash&&(flt=='all'||stOf(r)==flt)).filter(r=>{const h=(r.data||{}).hd||{};return!q||[h.c,h.p,h.a,h.n].join(' ').toLowerCase().includes(q)}).sort((a,b)=>dayOf(b).localeCompare(dayOf(a))||b.created-a.created);
  const mo=location.hash=='#map';$('mw').hidden=!mo;$('ls').hidden=mo;$('mb').textContent=mo?'Списком':'На карті';if(mo)mapDraw(L);
  $('ls').innerHTML=L.map(r=>{const h=(r.data||{}).hd||{},l=(r.data||{}).list||[],rv=(r.revs||[]).length,s=stOf(r);return`<div class="rec"><a href="#z=${esc(r.id)}"><b>${esc(title(r))}</b>${h.n?` <span>№${esc(h.n)}</span>`:''}<div>${esc(h.a||'Адресу не вказано')}</div></a>${thumb(l)}<div class="meta"><span class="tag ${s}">${r.trash?'У кошику':ST[s]}${rv?(s=='draft'?', зміни після ред. ':' · ред. ')+r.revs[rv-1].n:''}</span><span>Замір ${h.dt?esc(h.dt.split('-').reverse().join('.')):dmy(r.created)}</span><span>Конструкцій: ${l.length}</span><span>Змінено ${dmy(r.updated)}</span>${hosted&&Y.em&&waits(r)?'<span><b>ще не на Диску</b></span>':''}</div><div class="row">${r.trash?`<button data-a="undo" data-id="${esc(r.id)}">Відновити</button><button data-a="kill" data-id="${esc(r.id)}">Видалити назавжди</button>`:`<button data-a="copy" data-id="${esc(r.id)}">Копіювати</button><button data-a="del" data-id="${esc(r.id)}">У кошик</button>`}</div></div>`}).join('')||`<p class="empty">${recs.length?'Нічого не знайдено.':'Замірів ще немає. Натисніть «Новий замір» або відкрийте збережений раніше файл.'}</p>`;
  let bk=0;try{bk=+localStorage.getItem('zamiry_bk')||0}catch(e){}
