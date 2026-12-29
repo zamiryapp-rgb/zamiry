@@ -28,7 +28,7 @@ main .g{align-items:end;gap:10px}main .g:last-child{margin-bottom:0}main #sec .g
 .ch{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:4px;padding:8px 11px;color:var(--ink);font-size:14px;cursor:pointer}.ch input{margin:0;accent-color:var(--laser)}.ch:has(:checked){background:var(--bg);border-color:var(--ink)}
 .btn{display:inline-block;width:auto;text-decoration:none;font-weight:600}summary{cursor:pointer;color:var(--mut);font-size:14px;margin:10px 0}main #sk{align-items:start}main #pfh{border:0;padding:0}
 input::placeholder,textarea::placeholder{color:var(--mut);opacity:.75}
-[hidden]{display:none!important}#upd{max-width:1100px;margin:10px auto 0!important;padding:0 14px}#err{max-width:1100px;margin:10px auto 0;padding:0 14px}
+[hidden]{display:none!important}#sy{max-width:1100px;margin:10px auto 0;padding:0 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:var(--mut)}#sy .warn{color:var(--ink);font-weight:600}#syo summary{margin:0}#syo[open]{flex-basis:100%}#syo button{margin-top:8px}#upd{max-width:1100px;margin:10px auto 0!important;padding:0 14px}#err{max-width:1100px;margin:10px auto 0;padding:0 14px}
 #q{margin:4px 0 10px}#fl button[aria-pressed=true]{background:var(--ink);color:var(--pan)}
 .rec{background:var(--pan);border-radius:6px;padding:14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
 .rec a{color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.rec a b{font-size:17px}.rec a:hover b,.rec a:focus-visible b{text-decoration:underline}.rec a div,.meta,#ver,#bkt:not(.bad),.empty{color:var(--mut);font-size:14px}
@@ -41,7 +41,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:.75}
 @page{size:A4;margin:10mm}
 @media print{html,html:root,html[data-theme]{--bg:#fff!important;--pan:#fff!important;--ink:#17283a!important;--mut:#555!important;--line:#999!important;--laser:#d3202f!important;--glass:#d5eaf3!important;color-scheme:light!important;padding:0}#prt a{color:#0645ad}
 body{background:#fff;color:#17283a;font:13px/1.35 'IBM Plex Sans',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-main,#err,#upd{display:none!important}#prt{display:block;padding:1px}
+main,#err,#upd,#sy{display:none!important}#prt{display:block;padding:1px}
 #prt h2{font-size:21px;margin:0 0 3mm}#prt h3{font-size:15px;margin:4mm 0 2mm;break-after:avoid}
 #prt table{white-space:normal}#prt th,#prt td{border:1px solid #999;padding:5px 6px;font-size:13px;font-weight:400;background:none}#prt th{font-weight:600;font-size:11.5px;text-transform:none;color:#17283a}#prt tr{break-inside:avoid}#prt td.big{font-weight:600}
 #prt .hb{display:flex;gap:4mm;align-items:flex-start;margin-bottom:4mm}#prt .card{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid #999;border-radius:2mm;padding:3mm}#prt .card h3{margin:0 0 1.5mm;font-size:12px;color:#555}
@@ -49,6 +49,7 @@ main,#err,#upd{display:none!important}#prt{display:block;padding:1px}
 #prt .g{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#prt .g>div{break-inside:avoid}#prt .g svg{width:88%;height:auto;margin:0}#prt .g>div b{font-size:15px}#prt .pl{font-size:13px}#prt p{margin:2mm 0 0}}
 </style></head><body><div id="err" class="bad" role="alert" hidden></div>
 <div id="upd" class="row" role="status" hidden><b>Готова нова версія програми.</b><button id="updb">Оновити</button></div>
+<div id="sy" hidden><span id="syt" role="status"></span> <button id="syb"></button><details id="syo"><summary id="sye"></summary><button id="syx">Вийти і стерти дані з цього пристрою</button></details></div>
 <main id="hm">
 <h1>Заміри конструкцій</h1>
 <div class="row"><button class="main" id="nw">Новий замір</button><button id="op">Відкрити файл</button><button id="bk">Резервна копія бази</button><button id="ins" hidden>Встановити як додаток</button><span id="bkt"></span></div><input type="file" id="fi" accept=".json,application/json" multiple hidden>
@@ -326,7 +327,7 @@ $('copy').onclick=()=>{
  try{navigator.clipboard.writeText(t).then(()=>$('cm').textContent='Скопійовано, вставте в Excel.',fail)}catch(e){fail()}
 };
 /* ===== База, формати, ревізії ===== */
-const APP='1.1',FMT=2,DAY=864e5;
+const APP='1.2',FMT=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -371,7 +372,7 @@ const tx=(mode,fn)=>db.then(d=>new Promise((ok,no)=>{const t=d.transaction('recs
 function fail(m){$('err').textContent=m;$('err').hidden=!m}
 /* запис із захистом: новішу копію з іншої вкладки не затираємо */
 function put(rec){const was=seen.get(rec.id)||0,copy=clone(rec);let clash=false;seen.set(rec.id,rec.updated);
- return tx('readwrite',s=>{const g=s.get(rec.id);g.onsuccess=()=>{if(g.result&&g.result.updated>was)clash=true;else s.put(copy)}}).then(()=>{if(clash){seen.set(rec.id,was);fail('Цей замір змінено в іншій вкладці, тому зміни звідси не записуються. Збережіть їх у файл і відкрийте замір заново.')}})
+ return tx('readwrite',s=>{const g=s.get(rec.id);g.onsuccess=()=>{if(g.result&&g.result.updated>was)clash=true;else s.put(copy)}}).then(()=>{if(!clash)syLater();if(clash){seen.set(rec.id,was);fail('Цей замір змінено в іншій вкладці, тому зміни звідси не записуються. Збережіть їх у файл і відкрийте замір заново.')}})
  .catch(e=>fail('Не вдалося записати в базу ('+(e&&e.name||'помилка')+'). Збережіть замір у файл, щоб не втратити.'))}
 const touch=rec=>{rec.updated=Math.max(Date.now(),(rec.updated||0)+1);return rec};
 const all=()=>tx('readonly',s=>s.getAll()).then(a=>{a.forEach(r=>seen.set(r.id,r.updated));return a});
@@ -424,16 +425,16 @@ const stOf=r=>r.trash?'trash':r.status in ST?r.status:'draft';
 function home(){const cnt={all:0,draft:0,issued:0,done:0,trash:0};recs.forEach(r=>{cnt[stOf(r)]++;if(!r.trash)cnt.all++});if(!cnt[flt])flt='all';
  $('fl').innerHTML=Object.entries({all:'Усі',draft:'Чернетки',issued:'У виробництві',done:'Змонтовано',trash:'Кошик'}).filter(([k])=>k=='all'||cnt[k]).map(([k,t])=>`<button data-f="${k}" aria-pressed="${flt==k}">${t} <small>${cnt[k]}</small></button>`).join('');
  const q=$('q').value.trim().toLowerCase(),L=recs.filter(r=>flt=='trash'?r.trash:!r.trash&&(flt=='all'||stOf(r)==flt)).filter(r=>{const h=(r.data||{}).hd||{};return!q||[h.c,h.p,h.a,h.n].join(' ').toLowerCase().includes(q)}).sort((a,b)=>b.updated-a.updated);
- $('ls').innerHTML=L.map(r=>{const h=(r.data||{}).hd||{},l=(r.data||{}).list||[],rv=(r.revs||[]).length,s=stOf(r);return`<div class="rec"><a href="#z=${esc(r.id)}"><b>${esc(title(r))}</b>${h.n?` <span>№${esc(h.n)}</span>`:''}<div>${esc(h.a||'Адресу не вказано')}</div></a><div class="meta"><span class="tag ${s}">${r.trash?'У кошику':ST[s]}${rv?(s=='draft'?', зміни після ред. ':' · ред. ')+r.revs[rv-1].n:''}</span><span>Замір ${h.dt?esc(h.dt.split('-').reverse().join('.')):dmy(r.created)}</span><span>Конструкцій: ${l.length}</span><span>Змінено ${dmy(r.updated)}</span></div><div class="row">${r.trash?`<button data-a="undo" data-id="${esc(r.id)}">Відновити</button><button data-a="kill" data-id="${esc(r.id)}">Видалити назавжди</button>`:`<button data-a="copy" data-id="${esc(r.id)}">Копіювати</button><button data-a="del" data-id="${esc(r.id)}">У кошик</button>`}</div></div>`}).join('')||`<p class="empty">${recs.length?'Нічого не знайдено.':'Замірів ще немає. Почніть новий або відкрийте збережений раніше файл .json.'}</p>`;
+ $('ls').innerHTML=L.map(r=>{const h=(r.data||{}).hd||{},l=(r.data||{}).list||[],rv=(r.revs||[]).length,s=stOf(r);return`<div class="rec"><a href="#z=${esc(r.id)}"><b>${esc(title(r))}</b>${h.n?` <span>№${esc(h.n)}</span>`:''}<div>${esc(h.a||'Адресу не вказано')}</div></a><div class="meta"><span class="tag ${s}">${r.trash?'У кошику':ST[s]}${rv?(s=='draft'?', зміни після ред. ':' · ред. ')+r.revs[rv-1].n:''}</span><span>Замір ${h.dt?esc(h.dt.split('-').reverse().join('.')):dmy(r.created)}</span><span>Конструкцій: ${l.length}</span><span>Змінено ${dmy(r.updated)}</span>${hosted&&Y.em&&waits(r)?'<span><b>ще не на Диску</b></span>':''}</div><div class="row">${r.trash?`<button data-a="undo" data-id="${esc(r.id)}">Відновити</button><button data-a="kill" data-id="${esc(r.id)}">Видалити назавжди</button>`:`<button data-a="copy" data-id="${esc(r.id)}">Копіювати</button><button data-a="del" data-id="${esc(r.id)}">У кошик</button>`}</div></div>`}).join('')||`<p class="empty">${recs.length?'Нічого не знайдено.':'Замірів ще немає. Почніть новий або відкрийте збережений раніше файл .json.'}</p>`;
  let bk=0;try{bk=+localStorage.getItem('zamiry_bk')||0}catch(e){}
- const late=recs.some(r=>r.updated>bk)&&Date.now()-(bk||Math.min(...recs.map(r=>r.created)))>7*DAY;
- $('bkt').textContent=!recs.length?'':(bk?'Остання копія бази: '+dmy(bk)+'.':'Копії бази ще не було.')+(late?' Час зробити нову.':'');$('bkt').className=late?'bad':''}
+ const late=!(hosted&&Y.em)&&recs.some(r=>r.updated>bk)&&Date.now()-(bk||Math.min(...recs.map(r=>r.created)))>7*DAY;
+ $('bkt').textContent=!recs.length?'':(bk?'Остання копія бази: '+dmy(bk)+'.':'Копії бази ще не було.')+(late?' Час зробити нову.':'');$('bkt').className=late?'bad':'';syUI()}
 const refresh=()=>all().then(a=>{recs=a;home()}).catch(e=>{fail('База в цьому браузері недоступна ('+(e&&e.name||'помилка')+'). Заміри не збережуться, зберігайте їх у файл.');home()});
 $('q').oninput=home;$('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;home()}};
 $('nw').onclick=()=>{const r=mk({list:[],floors:{},obj:{...OBJ0},hd:{dt:today()}});fresh=r;location.hash='z='+r.id};
 $('ls').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=recs.find(x=>x.id==b.dataset.id),a=b.dataset.a;
  if(a=='del'||a=='undo'){r.trash=a=='del'?Date.now():0;touch(r);put(r).then(refresh)}
- if(a=='kill')twice(b,'Точно видалити назавжди?',()=>tx('readwrite',s=>s.delete(r.id)).then(refresh));
+ if(a=='kill')twice(b,'Точно видалити назавжди?',()=>tx('readwrite',s=>s.delete(r.id)).then(()=>{if(hosted&&Y.em){Y.dead.push(r.id);delete Y.b[r.id];keep();syLater()}refresh()}));
  if(a=='copy'){const c=clone(r),h=(c.data||{}).hd||{};c.id=uid();c.created=c.updated=Date.now();c.status='draft';c.revs=[];if(c.data)c.data.hd={c:(h.c||'Без назви')+' (копія)',dt:today(),...(h.r?{r:h.r}:{}),...(h.ri?{ri:h.ri}:{})};put(c).then(refresh)}};
 $('bk').onclick=()=>all().then(a=>{dl('zamiry-baza-'+today()+'.json',J({kind:'zamiry-base',fmt:FMT,app:APP,ts:Date.now(),recs:a}),'application/json');try{localStorage.setItem('zamiry_bk',Date.now())}catch(e){}home()});
 $('op').onclick=()=>$('fi').click();
@@ -448,6 +449,76 @@ async function take(txt){const j=JSON.parse(txt);
  if(L.length!=1)o.id=null;return o}
 $('fi').onchange=async e=>{const f=[...e.target.files],m=[];e.target.value='';let id=null;for(const x of f)try{const o=await take(await x.text());id=f.length==1?o.id:null;m.push(`${x.name}: додано ${o.n}, оновлено ${o.u}, без змін ${o.s}`+(o.u?'. Попередні версії в кошику':''))}catch(er){m.push(`${x.name}: не вдалося відкрити (${er.message})`);id=null}
  $('him').textContent=m.join('. ');await refresh();if(id)location.hash='z='+id};
+
+/* ===== Синхронізація з Google Диском ===== */
+const CID='462302084780-r08tvikqr51gcep7flgrtpa626c9nk6c.apps.googleusercontent.com',GS='https://www.googleapis.com/auth/drive.file',GA='https://www.googleapis.com';
+const hosted=location.protocol.startsWith('http')&&!!document.querySelector('link[rel=manifest]');
+const S0=()=>({em:'',b:{},dead:[],tok:'',exp:0,last:0});
+let Y=S0();try{Y={...Y,...JSON.parse(localStorage.getItem('zamiry_sync')||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem('zamiry_sync',J(Y))}catch(e){}};
+let syBusy=false,syAgain=false,syMsg='',syT=0,tc=null;
+const tokOk=()=>!!Y.tok&&Date.now()<Y.exp-6e4;
+const waits=r=>Y.b[r.id]!==r.updated;
+function syUI(n){if(!hosted)return;const el=$('sy');el.hidden=false;const k=n===undefined?recs.filter(waits).length+Y.dead.length:n;
+ $('syt').textContent=!Y.em?'База лише на цьому пристрої.':(syBusy?'Синхронізація…':syMsg||(k?`Ще не на Диску: ${k}.`:'Усе на Google Диску.'))+(Y.last&&!syBusy?' Остання синхронізація '+new Date(Y.last).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'');
+ $('syt').className=Y.em&&(syMsg||k)&&!syBusy?'warn':'';$('syb').textContent=Y.em?'Синхронізувати':'Увійти через Google';$('syb').disabled=syBusy;
+ $('syo').hidden=!Y.em;$('sye').textContent=Y.em}
+/* Сторінку входу Google вантажимо наперед: вікно входу браузер дозволяє лише одразу після натискання */
+const gis=()=>new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('net'))};document.head.appendChild(s)});
+function gLogin(){if(!(window.google&&google.accounts)){syMsg=navigator.onLine?'Сторінка входу Google ще вантажиться, натисніть ще раз.':'Немає зв’язку. Заміри збережено на пристрої.';gis().catch(()=>{});syUI();return}
+ tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:GS,login_hint:Y.em||undefined,callback:async r=>{
+   if(r.error||!String(r.scope||'').split(' ').includes(GS)){syMsg=r.error?'Google не дав дозволу ('+r.error+').':'Без доступу до файлів на Диску синхронізація неможлива. Увійдіть ще раз і поставте галочку доступу.';syUI();return}
+   Y.tok=r.access_token;Y.exp=Date.now()+(+r.expires_in||3600)*1000;syMsg='';
+   try{const u=(await g('/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;if(u!==Y.em)Y={...S0(),em:u,tok:Y.tok,exp:Y.exp};keep();sync()}catch(e){syMsg=syErr(e);syUI()}},
+  error_callback:e=>{syMsg=e&&e.type=='popup_failed_to_open'?'Браузер заблокував вікно входу. Дозвольте спливні вікна для цього сайту.':'Вхід не завершено.';syUI()}});
+ tc.requestAccessToken({prompt:Y.em?'':'select_account'})}
+async function g(p,o={}){const r=await fetch(GA+p,{...o,headers:{Authorization:'Bearer '+Y.tok,...(o.headers||{})}});if(!r.ok){if(r.status==401){Y.tok='';keep()}const e=new Error('http '+r.status);e.st=r.status;throw e}return r.status==204?null:r.json()}
+const syErr=e=>e.st==401?'Дозвіл Google закінчився, натисніть «Синхронізувати».':e.st==403?'Google Диск відмовив у доступі або переповнений.':e.st?'Помилка Google Диска ('+e.st+').':'Немає зв’язку. Заміри збережено на пристрої.';
+async function remote(){const m=new Map();let pt='';do{const q=encodeURIComponent("appProperties has { key='app' and value='zamiry' } and trashed=false"),r=await g(`/drive/v3/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,mimeType,appProperties)${pt?'&pageToken='+pt:''}`);
+  for(const f of r.files){const a=f.appProperties||{};if(a.kind=='folder'){m.dir=f.id;continue}if(!a.zid)continue;const x={fid:f.id,upd:+a.upd||0,dead:a.dead=='1'},y=m.get(a.zid);if(!y||x.upd>y.upd)m.set(a.zid,x)}pt=r.nextPageToken||''}while(pt);return m}
+async function dir(m){if(!m.dir)m.dir=(await g('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:J({name:'Заміри (база програми)',mimeType:'application/vnd.google-apps.folder',appProperties:{app:'zamiry',kind:'folder'}})})).id;return m.dir}
+async function send(m,id,rec,dead){const x=m.get(id),h=rec&&rec.data&&rec.data.hd||{},upd=dead?Date.now():rec.updated;
+ const meta={name:(dead?'видалено '+id:[h.c||'Без назви',h.n,h.dt].filter(Boolean).join(' '))+'.json',mimeType:'application/json',appProperties:{app:'zamiry',zid:id,upd:String(upd),dead:dead?'1':'0'}};
+ if(x){const now=await g(`/drive/v3/files/${x.fid}?fields=appProperties`);if((+now.appProperties.upd||0)!==x.upd){syAgain=true;return null}}else meta.parents=[await dir(m)];
+ const b='zz'+uid(),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${J(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${dead?'{"dead":true}':J({kind:'zamir',fmt:rec.fmt,app:rec.app,rec})}\r\n--${b}--`;
+ await g(`/upload/drive/v3/files${x?'/'+x.fid:''}?uploadType=multipart&fields=id`,{method:x?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});return upd}
+const fetchRec=async x=>{const j=await g(`/drive/v3/files/${x.fid}?alt=media`);if(!j||!j.rec||!j.rec.id||!j.rec.data||!j.rec.fmt)throw Object.assign(new Error('bad'),{bad:1});return j.rec};
+/* Запис з Диска: лише якщо на пристрої за цей час нічого не змінилося */
+const swap=(id,was,rec)=>{let ok=false;return tx('readwrite',s=>{const q=s.get(id);q.onsuccess=()=>{if((q.result?q.result.updated:undefined)===was){ok=true;rec?s.put(rec):s.delete(id)}}}).then(()=>{if(ok&&rec)seen.set(id,rec.updated);if(!ok)syAgain=true;return ok})};
+async function sync(){if(!hosted||!Y.em)return;if(!tokOk()){syUI();return}if(syBusy){syAgain=true;return}
+ syBusy=true;syAgain=false;syMsg='';syUI();let bad=0,held=0,changed=false,open=null;
+ try{const m=await remote();
+  for(const id of [...Y.dead]){const x=m.get(id);if(!x||x.dead||await send(m,id,null,true)){if(x)x.dead=true;Y.dead=Y.dead.filter(i=>i!==id);delete Y.b[id];keep()}}
+  const loc=new Map((await tx('readonly',s=>s.getAll())).map(r=>[r.id,r]));
+  const busyRec=id=>R&&R.id===id&&formDirty();
+  const got=async(id,l,rec)=>{if(await swap(id,l?l.updated:undefined,rec)){Y.b[id]=rec.updated;changed=true;if(R&&R.id===id)open=rec}};
+  for(const id of new Set([...loc.keys(),...m.keys()])){const l=loc.get(id),x=m.get(id),b=Y.b[id];
+   try{
+    if(x&&x.dead){if(l){if(b===l.updated&&!(R&&R.id===id)){if(await swap(id,l.updated,null)){delete Y.b[id];changed=true}}else{const u=await send(m,id,l);if(u)Y.b[id]=u}}}
+    else if(!x){const u=await send(m,id,l);if(u)Y.b[id]=u}
+    else if(!l){if(!Y.dead.includes(id)){const r=await fetchRec(x);await got(id,null,r)}}
+    else if(l.updated===x.upd)Y.b[id]=x.upd;
+    else if(b===x.upd){const u=await send(m,id,l);if(u)Y.b[id]=u}
+    else if(busyRec(id))held++;
+    else{const r=await fetchRec(x);
+     if(b===l.updated)await got(id,l,r);
+     else{const rn=r.updated>l.updated,old=rn?l:r,copy={...clone(old),id:uid(),trash:Date.now(),updated:Date.now()};copy.data.hd={...copy.data.hd,c:((copy.data.hd||{}).c||'Без назви')+' (інша версія)'};
+      await tx('readwrite',s=>s.put(copy));seen.set(copy.id,copy.updated);changed=true;syAgain=true;syNote='Один замір змінювали на двох пристроях. Лишилася новіша версія, старіша в кошику.';
+      if(rn)await got(id,l,r);else{const u=await send(m,id,l);if(u)Y.b[id]=u}}}
+    keep()
+   }catch(e){if(e.bad)bad++;else throw e}}
+  Y.last=Date.now();keep();if(bad)syMsg=`Не вдалося прочитати файлів на Диску: ${bad}. На пристрої нічого не змінено.`;else if(held)syMsg='Відкритий замір змінено на іншому пристрої. Збережіть отвір у формі, тоді він оновиться.';
+ }catch(e){syMsg=syErr(e);syAgain=false}
+ syBusy=false;if(open){const id=open.id;if(R&&R.id===id){load(clone(open));fail('')}}
+ if(!R&&changed)await refresh();else if(!R)home();else syCount();
+ if(syNote){$('him').textContent=syNote;syNote=''}
+ if(syAgain&&!held){syAgain=false;setTimeout(sync,300)}}
+let syNote='';
+const syCount=()=>hosted&&tx('readonly',s=>s.getAll()).then(a=>syUI(a.filter(waits).length+Y.dead.length)).catch(()=>{});
+const syLater=()=>{if(!hosted||!Y.em)return;clearTimeout(syT);syT=setTimeout(()=>tokOk()&&navigator.onLine?sync():syCount(),2500)};
+$('syb').onclick=()=>tokOk()?sync():gLogin();
+$('syx').onclick=()=>tx('readonly',s=>s.getAll()).then(a=>{const n=a.filter(waits).length+Y.dead.length;twice($('syx'),n?`На Диску ще немає ${n} змін, вони зникнуть! Усе одно стерти?`:'Точно вийти і стерти заміри з цього пристрою?',async()=>{const t=Y.tok;await tx('readwrite',s=>s.clear());Y=S0();try{localStorage.removeItem('zamiry_sync');localStorage.removeItem('zamiry_bk')}catch(e){}if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{});seen.clear();syMsg='';location.hash='';refresh()})});
+if(hosted){if(navigator.onLine)gis().catch(()=>{});window.addEventListener('online',()=>{gis().catch(()=>{});syLater()});window.addEventListener('offline',()=>syUI());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syLater()})}
 
 /* ===== Встановлення та оновлення (лише на сайті) ===== */
 let insE=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();insE=e;$('ins').hidden=false});
@@ -475,5 +546,5 @@ window.addEventListener('hashchange',route);
   if((L.length||h.c)&&!localStorage.getItem(KEY+'moved')){const o=localStorage.getItem(KEY+'o');await tx('readwrite',s=>s.put(mk({list:L,floors:JSON.parse(localStorage.getItem(KEY+'f')||'{}'),obj:o?JSON.parse(o):undefined,hd:h},{fmt:1,app:'до 1.0'})));localStorage.setItem(KEY+'moved','1');$('him').textContent='Ваш останній розрахунок зі старої версії перенесено в базу.'}
  }catch(e){}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- route()})();
+ await route();syLater()})();
 </script></body></html>
