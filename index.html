@@ -219,16 +219,23 @@ function parseMap(u){try{const x=new URL(u);let a='';const m=decodeURIComponent(
 const qrUrl=()=>{const l=hd.m&&coords(hd.m);return l?`https://www.google.com/maps/search/?api=1&query=${l[0]},${l[1]}`:hd.m};
 function hdHTML(){const a=esc(hd.a||''),m=hd.m?esc(hd.m):'';return `<div><b>${esc(hd.c||'')}</b>${hd.n?' · прорахунок №'+esc(hd.n):''}</div>`+(hd.dt?`<div>Дата заміру: ${esc(hd.dt.split('-').reverse().join('.'))}</div>`:'')+(hd.p?`<div><a href="tel:${esc(String(hd.p).replace(/[^\d+]/g,''))}">${esc(hd.p)}</a></div>`:'')+(hd.a||m?`<div>${m?`<a href="${m}" target="_blank">${a||'Відкрити на карті'}</a>`:a}</div>`:'')+(hd.g?`<div><a href="${esc(hd.g)}" target="_blank">Фото об’єкта (Google Диск)</a></div>`:'')}
 const fixUrl=u=>{u=u.trim();return !u||/^https?:\/\//i.test(u)?u:/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)?'https://'+u:''};
-function gdUI(){const L=[hd.p&&['tel:'+String(hd.p).replace(/[^\d+]/g,''),'Подзвонити'],hd.m&&[hd.m,'Відкрити карту ↗'],hd.g&&[hd.g,'Відкрити фото ↗']].filter(Boolean);$('hv').innerHTML=L.map(([u,t])=>`<a class="btn" href="${esc(u)}"${u.startsWith('tel:')?'':' target="_blank" rel="noopener"'}>${t}</a>`).join('')}
+function gdUI(){const L=[hd.p&&['tel:'+String(hd.p).replace(/[^\d+]/g,''),'Подзвонити'],hd.m&&[hd.m,'Відкрити карту ↗'],hd.g&&[hd.g,'Відкрити фото ↗']].filter(Boolean);$('hv').innerHTML=L.map(([u,t])=>`<a class="btn" href="${esc(u)}"${u.startsWith('tel:')?'':' target="_blank" rel="noopener"'}>${t}</a>`).join('')+(hd.m?'<button type="button" id="hfa">Взяти адресу з посилання</button>':'')}
 function hdUI(){gdUI();for(const k in HF)$(k).value=hd[HF[k]]||''}
 function coords(u){const m=u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);return m?[m[1],m[2]]:null}
-function geo(ll,name,u){$('hmsg').textContent='Шукаю адресу…';fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${ll[0]}&lon=${ll[1]}`).then(x=>x.json()).then(j=>{const d=j.address||{},t=[d.city||d.town||d.village||d.hamlet||d.municipality||'',d.road||d.pedestrian||d.footway||'',d.house_number||'',name].filter(Boolean).join(', ');if(!t)throw 0;if(hd.m===u&&(!hd.a||hd.a==hd.auto)){hd.a=t;hd.auto=t;store();hdUI()}$('hmsg').textContent='Адресу розпізнано, перевірте її.'}).catch(()=>{$('hmsg').textContent='Не вдалося отримати адресу за координатами (потрібен інтернет або сервіс недоступний). Скопіюйте адресу зі сторінки Google Maps і вставте в поле «Адреса».'})}
+function geo(ll,name,u){const was=hd.a;$('hmsg').textContent='Шукаю адресу…';fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=uk&lat=${ll[0]}&lon=${ll[1]}`).then(x=>x.json()).then(j=>{const d=j.address||{},t=[d.city||d.town||d.village||d.hamlet||d.municipality||'',d.road||d.pedestrian||d.footway||'',d.house_number||'',name].filter(Boolean).join(', ');if(!t)throw 0;if(hd.m===u&&hd.a===was){hd.a=t;hd.auto=t;store();hdUI()}$('hmsg').textContent='Адресу розпізнано, перевірте її.'}).catch(()=>{$('hmsg').textContent='Не вдалося отримати адресу за координатами (потрібен інтернет або сервіс недоступний). Скопіюйте адресу зі сторінки Google Maps і вставте в поле «Адреса».'})}
 function fmtAddr(t,name){const p=t.split(',').map(s=>s.trim()).filter(Boolean).filter(s=>!/^\d{5}$/.test(s)&&!/област|район/i.test(s));if(p.length<3||!/^\d/.test(p[1]))return t;return [p[2],p[0],p[1],name].filter(Boolean).join(', ')}
-Object.keys(HF).forEach(k=>$(k).onchange=()=>{hd[HF[k]]=$(k).value.trim();
+function fromMap(force){const u=hd.m,nm=parseMap(u),fa=fmtAddr(nm,''),isA=fa!==nm,ll=isA?null:coords(u),free=!hd.a||hd.a==hd.auto;hd.pn=isA?'':nm;
+ if(!isA&&!ll&&!nm){$('hmsg').textContent='З цього посилання адресу не розпізнати (короткі посилання не розкриваються), впишіть її вручну. Посилання і QR працюватимуть.';return}
+ if(!free&&!force){$('hmsg').textContent=isA&&fa==hd.a?'':'Адреса вже вписана, тому лишилася без змін. Щоб замінити її, натисніть «Взяти адресу з посилання».';return}
+ if(fa&&(free||!ll)){hd.a=fa;hd.auto=fa}
+ if(ll)geo(ll,fa,u);else $('hmsg').textContent=isA?'Адресу розпізнано, перевірте її.':'З посилання взято тільки назву місця. Перевірте адресу.'}
+Object.keys(HF).forEach(k=>$(k).onchange=e=>{if(k=='hmap'&&e&&hd.m&&$(k).value.trim()===hd.m)return;hd[HF[k]]=$(k).value.trim();
  if(k=='had')hd.a=fmtAddr(hd.a,hd.pn||'');
  if(k=='hgd'){const t=hd.g;hd.g=fixUrl(t);$('hmsg').textContent=t&&!hd.g?'Це не схоже на посилання. Скопіюйте його в Google Диску ще раз.':''}
- if(k=='hmap'){const u=hd.m;$('hmsg').textContent='';if(u&&!/^https?:\/\//i.test(u)){hd.m='';$('hmsg').textContent='Потрібне посилання, що починається з http.'}else if(u){const nm=parseMap(u),fa=fmtAddr(nm,''),isA=fa!==nm,a=fa,ll=isA?null:coords(u);hd.pn=isA?'':nm;if(isA)$('hmsg').textContent='Адресу розпізнано, перевірте її.';if(a&&(!hd.a||hd.a==hd.auto)){hd.a=a;hd.auto=a}if(ll)geo(ll,a,u);else if(!a)$('hmsg').textContent='З цього посилання адресу не розпізнати (короткі посилання не розкриваються), впишіть її вручну. Посилання і QR працюватимуть.'}}
+ if(k=='hmap'){const u=hd.m;$('hmsg').textContent='';if(u&&!/^https?:\/\//i.test(u)){hd.m='';$('hmsg').textContent='Потрібне посилання, що починається з http.'}else if(u)fromMap()}
  store();hdUI();if(k=='hral'||k=='hrali')table()});
+$('hmap').addEventListener('paste',()=>setTimeout(()=>$('hmap').onchange()));
+$('hv').addEventListener('click',e=>{if(e.target.id=='hfa'){fromMap(true);store();hdUI()}});
 $('hgd').oninput=()=>{hd.g=fixUrl($('hgd').value);store();gdUI()};
 function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;vis()}
 const mounts=()=>[obj.mount,...Object.values(floors).map(f=>f.mt).filter(Boolean)];
@@ -391,7 +398,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4.5',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.6',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
