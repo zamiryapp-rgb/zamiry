@@ -142,7 +142,8 @@ body{background:#fff;color:#231f1f;font:13px/1.35 "Helvetica Neue",Helvetica,Ari
 <label class="ch"><input type="checkbox" id="msx"> Герметизація зовнішня</label>
 <label class="ch"><input type="checkbox" id="msi"> Герметизація внутрішня</label>
 <label class="ch"><input type="checkbox" id="mnp"> Без теплого профілю</label>
-</div></details>
+</div>
+<details id="wdt"><summary>Норми витратних матеріалів</summary><div class="g"><label>Запас стрічки, %<input id="wr" type="number" min="0"></label><label>Рулон ПСУС, м<input id="wl" type="number" min="1"></label><label>Крок пластин, мм<input id="wp" type="number" min="100"></label></div></details></details>
 <section id="sFl" class="tB"><h2>Поверх і нуль підлоги</h2>
 <div class="g">
 <label>Поверх<input id="floor" type="number" value="1"></label>
@@ -200,6 +201,7 @@ body{background:#fff;color:#231f1f;font:13px/1.35 "Helvetica Neue",Helvetica,Ari
 </section></div>
 <div id="cR" class="tC"><section><h2>Розміри у виробництво</h2><div class="row"><button class="main" id="iss"></button><button id="ex">Експорт у PDF</button><button id="copy">Скопіювати таблицю</button><button id="sv">Зберегти у файл</button><button id="don"></button><span id="cm"></span></div><div id="mt"></div><div class="scroll" id="out"></div>
 <h3 id="pfh" style="margin:16px 0 6px">Теплий профіль на об’єкті (довжина кратна 1,2 м)</h3><div class="scroll" id="pf"></div>
+<h3 id="mfh" style="margin:16px 0 6px;border:0;padding:0">Витратні матеріали на об’єкті</h3><div class="scroll" id="mf"></div>
 <textarea id="ta" hidden rows="5" style="width:100%"></textarea></section>
 <section><h2>Ескізи</h2><div id="sk" class="g"></div></section></div></div>
 <nav id="tabs" role="tablist"><button role="tab" data-t="A">Об’єкт</button><button role="tab" data-t="B">Отвір</button><button role="tab" data-t="C" id="tbC">Результат</button></nav>
@@ -254,10 +256,11 @@ Object.keys(HF).forEach(k=>$(k).onchange=e=>{if(k=='hmap'&&e&&hd.m&&$(k).value.t
 $('hmap').addEventListener('paste',()=>setTimeout(()=>$('hmap').onchange()));
 $('hv').addEventListener('click',e=>{if(e.target.id=='hfa'){fromMap(true);store();hdUI()}});
 $('hgd').oninput=()=>{hd.g=fixUrl($('hgd').value);store();gdUI()};
-function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;vis()}
+function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;for(const k in NORM)$(k).value=nrm(k);vis()}
 const mounts=()=>[obj.mount,...Object.values(floors).map(f=>f.mt).filter(Boolean)];
 function mtxt(mt=obj.mount){const q=mt=='q',a=[];if(obj.tx&&!q)a.push('стрічка зовнішня');if(obj.ti)a.push('стрічка внутрішня');if(q&&obj.tp!==false)a.push('ПСУС');if(obj.fx=='plates')a.push('монтажні пластини'+(obj.pl?' '+obj.pl+' мм':''));if(obj.fx=='through')a.push('наскрізний монтаж');if(obj.si)a.push('герметизація внутрішня');if(obj.sx)a.push('герметизація зовнішня');return a.join(', ')||'не вибрано'}
 ['om','osd','otp','obt','mtx','mti','mtp','mfx','mpl','msi','msx','mnp'].forEach(k=>$(k).onchange=()=>{obj=Object.assign(obj,{si:$('msi').checked,sx:$('msx').checked,np:$('mnp').checked,tx:$('mtx').checked,ti:$('mti').checked,tp:$('mtp').checked,fx:$('mfx').value,pl:$('mpl').value,mount:$('om').value,side:Math.abs(+$('osd').value),gt:Math.abs(+$('otp').value),gb:Math.abs(+$('obt').value)});objUI();store();table()});
+['wr','wl','wp'].forEach(k=>$(k).onchange=()=>{const t=$(k).value,v=Math.abs(+t);if(t===''||v===NORM[k]||(!v&&k!='wr'))delete obj[k];else obj[k]=v;objUI();store();table()});
 ['zm','zv','fm','fsd','ftp','fbt'].forEach(k=>$(k).onchange=()=>{const n=$('floor').value,v=x=>$(x).value===''?'':Math.abs(+$(x).value),was=zf(n);if(k=='zm'||$('zv').value==='')$('zv').value=0;floors[n]={...floors[n],m:$('zm').value,v:v('zv'),z:k=='zv'||(k!='zm'&&!!was.z),mt:$('fm').value,sd:v('fsd'),tp:v('ftp'),bt:v('fbt')};store();objUI();table()});
 $('type').onchange=()=>{$('base').value=$('type').value=='Вікно'?'open':'zero';if($('type').value!='Вікно')$('lvl').value=0;vis()};
 $('base').onchange=()=>{vis();draw()};
@@ -282,6 +285,19 @@ function warns(o,c){const a=[];
  if(hasArc(o)&&c.h>0){const z=arcInfo(o,c.W,c.h);if(!(+o.arc>0))a.push('не вказано висоту до основи арки, дуга на ескізі умовна');else if(!(z.f>0))a.push('основа арки не нижча за верх конструкції');else{z.A.filter(x=>!x.R).forEach(x=>a.push(`висота дуги ${z.f} мм більша за половину ширини (${Math.round(x.w/2)} мм), перевірте розміри`));if((o.th||[]).some((t,i)=>arcUp(o,i)&&+t>+o.arc))a.push('основа арки нижча за фрамугу, дуга зріже нижню частину')}}
  const ws=widths(c.W,o.cw||[],o.sec.length);if(ws.some(w=>w<=0)||ws.reduce((p,q)=>p+q,0)!=c.W)a.push('ширини секцій не сходяться із шириною конструкції');
  return a}
+/* Витратні матеріали: боки і верх готової конструкції, без низу. Норми зберігаються в замірі, лише якщо їх змінили. */
+const NORM={wr:10,wl:10,wp:500},nrm=k=>obj[k]===undefined?NORM[k]:obj[k];
+const plates=L=>Math.max(0,Math.ceil(L/nrm('wp')-1e-9)-1);
+function sides(o,c){let top=c.W,side=c.h;if(hasArc(o)&&o.sec.every((_,i)=>arcUp(o,i))){const z=arcInfo(o,c.W,c.h),R=z.A[0].R;if(R){top=2*R*Math.asin(Math.min(1,c.W/2/R));side=+o.arc}}return[side,side,top]}
+function need3(){const m={tx:0,ti:0,tp:0,pl:0},skip=[],fs=[];rows().forEach(r=>{const o=list[r.i];if(fac(o)){fs.push(r.v[0]);return}if(!(r.c.h>0&&r.c.W>0)){skip.push(r.v[0]);return}
+ const q=eff(o.floor).mount=='q',S3=sides(o,r.c),L=S3.reduce((a,b)=>a+b,0);if(obj.tx&&!q)m.tx+=L;if(obj.ti)m.ti+=L;if(q&&obj.tp!==false)m.tp+=L;if(obj.fx=='plates')m.pl+=S3.reduce((a,b)=>a+plates(b),0)});return{m,skip,fs}}
+function mfHTML(){const{m,skip,fs}=need3(),k=1+nrm('wr')/100,up=x=>Math.ceil(x*k/100-1e-9)/10,f=x=>x.toFixed(1).replace('.',','),raw=x=>f(Math.round(x/100)/10)+' м',R=[];
+ if(m.tx)R.push(['Стрічка зовнішня',raw(m.tx),`${f(up(m.tx))} м`]);if(m.ti)R.push(['Стрічка внутрішня',raw(m.ti),`${f(up(m.ti))} м`]);
+ if(m.tp)R.push(['ПСУС',raw(m.tp),`${Math.ceil(m.tp*k/1000/nrm('wl')-1e-9)} рул. <small>(по ${nrm('wl')} м, із запасом ${f(up(m.tp))} м)</small>`]);
+ if(m.pl)R.push([`Монтажні пластини${obj.pl?' '+esc(obj.pl)+' мм':''}`,m.pl+' шт.',m.pl+' шт.']);
+ if(!R.length)return'';
+ return`<table><tr><th>Матеріал</th><th>Потрібно</th><th>До закупівлі</th></tr>${R.map(x=>`<tr>${x.map(t=>`<td>${t}</td>`).join('')}</tr>`).join('')}</table><p class="pl"><small>Рахуються боки і верх, без низу. Стрічка і ПСУС із запасом ${nrm('wr')}%${m.pl?`, пластини кожні ${nrm('wp')} мм без запасу`:''}.${fs.length?` Без фасадів (№${fs.map(esc).join(', ')}).`:''}</small></p>`+(skip.length?`<p class="bad">Не враховано №${skip.map(esc).join(', ')}: немає розміру.</p>`:'')}
+function mfUI(){const h=list.length?mfHTML():'';$('mf').innerHTML=h;$('mfh').style.display=h?'':'none'}
 function pfUI(){if(obj.np){$('pf').innerHTML='';$('pfh').style.display='none';return}const m={};rows().forEach(r=>{const t=ptype(list[r.i],r.c).split(' ')[0];if(t[0]=='Т'){m[t]=m[t]||{n:0,L:0};m[t].n++;m[t].L+=r.c.W}});const k=Object.keys(m).sort();$('pf').innerHTML=k.length?'<table><tr><th>Профіль</th><th>Конструкцій</th><th>Потрібна довжина, мм</th><th>Довжина до закупівлі, мм</th></tr>'+k.map(t=>{const s=Math.ceil(m[t].L/1200-1e-9);return`<tr><td>${t}</td><td>${m[t].n}</td><td>${m[t].L}</td><td>${s*1200} <small>(${s} × 1200)</small></td></tr>`}).join('')+'</table>':'';$('pfh').style.display=k.length?'':'none'}
 function vis(){const ty=$('type').value,ze=$('base').value=='zero'||ty=='Двері';$('lbA').style.display=ze?'none':'';$('dT').textContent=$('dab').checked&&!ze?'Від лазера вгору до низу отвору, мм':'Вниз від лазера, мм';$('uT').textContent=$('dab').checked&&!ze?'Від лазера вгору до верху отвору, мм':'Вгору від лазера, мм';$('pr').parentNode.style.display=obj.np||ze||ty=='Фасадна система'?'none':'';document.querySelectorAll('.win').forEach(e=>e.style.display=$('type').value=='Вікно'?'':'none');document.querySelectorAll('.nz').forEach(e=>e.style.display=$('type').value=='Двері'?'none':'');$('lvl').parentNode.style.display=ze&&!sinks(ty)?'':'none';$('lbK').style.display=ze&&sinks(ty)?'':'none';$('lbM').style.display=ty=='Вікно'||ty=='Розсувна система'?'':'none';$('msT').textContent=ty=='Розсувна система'?'Сітка плісе':'Сітка стаціонарна';$('lbC').style.display=sinks(ty)?'':'none';document.querySelectorAll('.door').forEach(e=>e.style.display=$('type').value=='Двері'?'':'none')}
 const opts=(o,c)=>{const d=o.type=='Двері';return[c?arcTxt(o,c):hasArc(o)&&'арочна форма',d&&o.zr&&'Z-рама',d&&o.oc&&'дотискач',d&&o.os&&'СКД',d&&o.oh&&'офісна ручка',d&&o.ol&&'автоматичний замок',sinks(o.type)&&o.lk,d&&(o.sill||'З порогом').toLowerCase(),o.type=='Вікно'&&o.oa&&'автоматика',o.og&&'геркон',o.ms&&(o.type=='Вікно'?'сітка стаціонарна':o.type=='Розсувна система'&&'сітка плісе'),dip(o)&&!(+o.hc>0)&&`нижче нуля ${dip(o)} мм`].filter(Boolean).join(', ')};
@@ -382,7 +398,7 @@ function table(){
  sums();
  hf();
  info();
- pfUI();
+ pfUI();mfUI();
  $('mt').innerHTML=ralHTML()+' · <b>Монтаж:</b> '+(obj.mount=='q'?'у чверть (нахльост ':'із зазорами (')+obj.side+' на сторону, зверху '+obj.gt+', знизу '+obj.gb+') · <b>Матеріали:</b> '+mtxt()+ovrA().map(s=>' · '+s).join('')+(obj.np?' · <b>Без теплого профілю</b>':'');
  $('sk').innerHTML=list.length?(()=>{const R=rows(),K=Math.min(...R.map(r=>Math.min(230/Math.max(r.c.wo,r.c.W),220/(r.c.uo+Math.max(r.c.dO,0)))));return R.map(r=>sketch(r,K)).join('')})():'';
  if(!list.length){$('out').textContent='Ще немає отворів. Заповніть форму та натисніть «Зберегти отвір».';return}
@@ -417,7 +433,7 @@ function printHTML(){const R=rows(),C=cols(R),W=R.filter(r=>r.w.length);
  return `<div class="lh"><svg viewBox="0 0 455 88"><use href="#ktbp"/></svg><div><div>Липини<br>вул. Миру, 7-А</div><div>+38 (097) 000-20-26<br>infolutsk@ktb-group.com.ua<br>www.ktb-group.ua</div></div></div><h2>Замір <small>${esc(revLabel())}</small></h2><div class="hb"><div class="card"><h3>Об’єкт</h3>${hdHTML()}<div>${ralHTML()}</div></div>${qrBox(qrUrl(),'Карта')}${qrBox(gdQr(),'Фото об’єкта')}<div class="card"><h3>Монтаж</h3><div>${obj.mount=='q'?'У чверть, нахльост':'Із зазорами'} ${obj.side} на сторону, зверху ${obj.gt}, знизу ${obj.gb}</div><div>Матеріали: ${mtxt()}</div>${obj.np?'<div>Без теплого профілю</div>':''}${ovrA().map(s=>`<div>${s}</div>`).join('')}</div></div>`
  +`<table><thead><tr>${C.map(k=>`<th>${head[k]}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${C.map(k=>`<td>${esc(r.v[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
  +W.map(r=>`<p class="bad">№${esc(r.v[0])}: ${esc(r.w.join('; '))}.</p>`).join('')
- +($('pf').innerHTML?`<h3>Теплий профіль на об’єкті</h3>${$('pf').innerHTML}`:'')
+ +($('pf').innerHTML?`<h3>Теплий профіль на об’єкті</h3>${$('pf').innerHTML}`:'')+($('mf').innerHTML?`<h3>Витратні матеріали на об’єкті</h3>${$('mf').innerHTML}`:'')
  +`<h3>Ескізи</h3><div class="g">${$('sk').innerHTML}</div>`}
 const T0=document.title;
 window.addEventListener('beforeprint',()=>{$('prt').innerHTML=!R?'<h2>Відкрийте замір, щоб надрукувати</h2>':list.length?printHTML():'<h2>Немає отворів</h2>';if(R)document.title=fname()});
@@ -430,7 +446,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.5.5',FMT=3,BASE=2,DAY=864e5;
+const APP='1.6.0',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -463,7 +479,7 @@ function check(d){const a=[],unk=new Set(),mis=(v,id)=>v!==undefined&&v!==''&&!K
   if(!Array.isArray(o.sec)||o.sec.some(t=>!T[t]))a.push(`${n}: невідомий тип секції, ескіз неповний.`);
   for(const [p,t] of [['d','вниз'],['u','вгору'],['w','ширина']])if(!isFinite(min(o,p)))a.push(`${n}: немає розміру «${t}».`);
   Object.keys(o).forEach(q=>KNOW.list.includes(q)||unk.add(q))});
- Object.keys(d.obj).forEach(q=>q in OBJ0||unk.add(q));Object.keys(d.hd).forEach(q=>KNOW.hd.includes(q)||unk.add(q));
+ Object.keys(d.obj).forEach(q=>q in OBJ0||q in NORM||unk.add(q));Object.keys(d.hd).forEach(q=>KNOW.hd.includes(q)||unk.add(q));
  Object.values(d.floors).forEach(f=>Object.keys(f).forEach(q=>KNOW.floor.includes(q)||unk.add(q)));
  if(mis(d.obj.mount,'om'))a.push(`Невідомий вид монтажу «${d.obj.mount}».`);if(mis(d.obj.fx,'mfx'))a.push(`Невідоме кріплення «${d.obj.fx}».`);
  if(unk.size)a.push(`Поля, яких ця версія програми не знає: ${[...unk].join(', ')}. Вони збережені, але в розрахунку не враховані.`);
