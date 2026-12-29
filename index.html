@@ -226,7 +226,7 @@ function fmtAddr(t,name){const p=t.split(',').map(s=>s.trim()).filter(Boolean).f
 Object.keys(HF).forEach(k=>$(k).onchange=()=>{hd[HF[k]]=$(k).value.trim();
  if(k=='had')hd.a=fmtAddr(hd.a,hd.pn||'');
  if(k=='hgd'){const t=hd.g;hd.g=fixUrl(t);$('hmsg').textContent=t&&!hd.g?'Це не схоже на посилання. Скопіюйте його в Google Диску ще раз.':''}
- if(k=='hmap'){const u=hd.m;$('hmsg').textContent='';if(u&&!/^https?:\/\//i.test(u)){hd.m='';$('hmsg').textContent='Потрібне посилання, що починається з http.'}else if(u){const a=parseMap(u),ll=coords(u);hd.pn=a;if(a&&(!hd.a||hd.a==hd.auto)){hd.a=a;hd.auto=a}if(ll)geo(ll,a,u);else if(!a)$('hmsg').textContent='З цього посилання адресу не розпізнати (короткі посилання не розкриваються), впишіть її вручну. Посилання і QR працюватимуть.'}}
+ if(k=='hmap'){const u=hd.m;$('hmsg').textContent='';if(u&&!/^https?:\/\//i.test(u)){hd.m='';$('hmsg').textContent='Потрібне посилання, що починається з http.'}else if(u){const nm=parseMap(u),fa=fmtAddr(nm,''),isA=fa!==nm,a=fa,ll=isA?null:coords(u);hd.pn=isA?'':nm;if(isA)$('hmsg').textContent='Адресу розпізнано, перевірте її.';if(a&&(!hd.a||hd.a==hd.auto)){hd.a=a;hd.auto=a}if(ll)geo(ll,a,u);else if(!a)$('hmsg').textContent='З цього посилання адресу не розпізнати (короткі посилання не розкриваються), впишіть її вручну. Посилання і QR працюватимуть.'}}
  store();hdUI();if(k=='hral'||k=='hrali')table()});
 $('hgd').oninput=()=>{hd.g=fixUrl($('hgd').value);store();gdUI()};
 function objUI(){const q=obj.mount=='q';$('om').value=obj.mount;$('osd').value=obj.side;$('otp').value=obj.gt;$('obt').value=obj.gb;$('lbS').firstChild.textContent=q?'Нахльост на сторону':'Зазор на сторону';$('lbT').firstChild.textContent=q?'Нахльост зверху':'Зазор зверху';const M=mounts();$('mtx').checked=!!obj.tx;$('mtx').parentNode.style.display=M.includes('gap')?'':'none';$('mti').checked=!!obj.ti;$('mtp').checked=obj.tp!==false;$('lbP').style.display=M.includes('q')?'':'none';$('mfx').value=obj.fx||'';$('mpl').value=obj.pl||'';$('lbL').style.display=obj.fx=='plates'?'':'none';$('msi').checked=!!obj.si;$('msx').checked=!!obj.sx;$('mnp').checked=!!obj.np;vis()}
@@ -390,7 +390,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4.1',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.2',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
