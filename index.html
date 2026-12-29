@@ -391,7 +391,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4.4',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.5',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -605,13 +605,14 @@ if(hosted){if(!redir&&navigator.onLine)gis().catch(()=>{});window.addEventListen
 let insE=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();insE=e;$('ins').hidden=false});
 window.addEventListener('appinstalled',()=>$('ins').hidden=true);
 $('ins').onclick=async()=>{if(!insE)return;insE.prompt();await insE.userChoice;insE=null;$('ins').hidden=true};
-if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){let asked=false;
+if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){let asked=false;const UPD=5*6e4;
  const offer=w=>{$('upd').hidden=false;const go=()=>{asked=true;w.postMessage('go')};$('updb').onclick=()=>R&&formDirty()?twice($('updb'),'У формі незбережений отвір. Все одно оновити?',go):go()};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(asked)location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{
   const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)offer(w)});
   if(g.waiting&&navigator.serviceWorker.controller)offer(g.waiting);watch(g.installing);g.addEventListener('updatefound',()=>watch(g.installing));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})}).catch(()=>{})}
+  let chk=Date.now();const look=()=>{if(document.hidden||!navigator.onLine||Date.now()-chk<UPD)return;chk=Date.now();g.update().catch(()=>{})};
+  document.addEventListener('visibilitychange',look);window.addEventListener('focus',look);setInterval(look,UPD)}).catch(()=>{})}
 
 /* ===== Перехід між екранами ===== */
 let fresh=null;
