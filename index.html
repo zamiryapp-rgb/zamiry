@@ -174,6 +174,7 @@ body{background:#fff;color:#231f1f;font:13px/1.35 "Helvetica Neue",Helvetica,Ari
 <label class="door">Поріг<select id="sill"><option>З порогом</option><option>Без порогу</option></select></label>
 </div>
 <div class="row">
+<label class="ch door"><input type="checkbox" id="zr"> Z-рама</label>
 <label class="ch door"><input type="checkbox" id="oh"> Офісна ручка</label>
 <label class="ch door"><input type="checkbox" id="ol"> Автоматичний замок</label>
 <label class="ch door"><input type="checkbox" id="oc"> Дотискач</label>
@@ -258,7 +259,7 @@ function warns(o,c){const a=[];
  return a}
 function pfUI(){if(obj.np){$('pf').innerHTML='';$('pfh').style.display='none';return}const m={};rows().forEach(r=>{const t=ptype(list[r.i],r.c).split(' ')[0];if(t[0]=='Т'){m[t]=m[t]||{n:0,L:0};m[t].n++;m[t].L+=r.c.W}});const k=Object.keys(m).sort();$('pf').innerHTML=k.length?'<table><tr><th>Профіль</th><th>Конструкцій</th><th>Потрібна довжина, мм</th><th>Довжина до закупівлі, мм</th></tr>'+k.map(t=>{const s=Math.ceil(m[t].L/1200-1e-9);return`<tr><td>${t}</td><td>${m[t].n}</td><td>${m[t].L}</td><td>${s*1200} <small>(${s} × 1200)</small></td></tr>`}).join('')+'</table>':'';$('pfh').style.display=k.length?'':'none'}
 function vis(){const ty=$('type').value,ze=$('base').value=='zero'||ty=='Двері';$('lbA').style.display=ze?'none':'';$('dT').textContent=$('dab').checked&&!ze?'Від лазера вгору до низу отвору, мм':'Вниз від лазера, мм';$('uT').textContent=$('dab').checked&&!ze?'Від лазера вгору до верху отвору, мм':'Вгору від лазера, мм';$('pr').parentNode.style.display=obj.np||ze||ty=='Фасадна система'?'none':'';document.querySelectorAll('.win').forEach(e=>e.style.display=$('type').value=='Вікно'?'':'none');document.querySelectorAll('.nz').forEach(e=>e.style.display=$('type').value=='Двері'?'none':'');$('lvl').parentNode.style.display=ze&&!sinks(ty)?'':'none';$('lbK').style.display=ze&&sinks(ty)?'':'none';$('lbM').style.display=ty=='Вікно'||ty=='Розсувна система'?'':'none';$('msT').textContent=ty=='Розсувна система'?'Сітка плісе':'Сітка стаціонарна';$('lbC').style.display=sinks(ty)?'':'none';document.querySelectorAll('.door').forEach(e=>e.style.display=$('type').value=='Двері'?'':'none')}
-const opts=o=>{const d=o.type=='Двері';return[d&&o.oc&&'дотискач',d&&o.os&&'СКД',d&&o.oh&&'офісна ручка',d&&o.ol&&'автоматичний замок',sinks(o.type)&&o.lk,d&&(o.sill||'З порогом').toLowerCase(),o.type=='Вікно'&&o.oa&&'автоматика',o.og&&'геркон',o.ms&&(o.type=='Вікно'?'сітка стаціонарна':o.type=='Розсувна система'&&'сітка плісе'),dip(o)&&!(+o.hc>0)&&`нижче нуля ${dip(o)} мм`].filter(Boolean).join(', ')};
+const opts=o=>{const d=o.type=='Двері';return[d&&o.zr&&'Z-рама',d&&o.oc&&'дотискач',d&&o.os&&'СКД',d&&o.oh&&'офісна ручка',d&&o.ol&&'автоматичний замок',sinks(o.type)&&o.lk,d&&(o.sill||'З порогом').toLowerCase(),o.type=='Вікно'&&o.oa&&'автоматика',o.og&&'геркон',o.ms&&(o.type=='Вікно'?'сітка стаціонарна':o.type=='Розсувна система'&&'сітка плісе'),dip(o)&&!(+o.hc>0)&&`нижче нуля ${dip(o)} мм`].filter(Boolean).join(', ')};
 function cell(x,y,w,h,t,out){
  const l=x+4,r=x+w-4,a=y+4,b=y+h-4,m=x+w/2,c=y+h/2,p=d=>`<path d="${d}"${!out&&t<6?' stroke-dasharray="9 3 2 3"':''}/>`;
  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke-width="2" style="fill:${t==8?'rgba(128,128,128,.4)':'var(--glass)'}"/>`;
@@ -349,10 +350,10 @@ function table(){
  const C=cols(rows());
  $('out').innerHTML='<table><tr>'+C.map(k=>`<th>${head[k]}</th>`).join('')+'<th></th></tr>'+rows().map(r=>'<tr>'+C.map(k=>`<td${head[k]=='Теплий проф.'&&r.c.prof<0?' class="bad"':/^(Ширина|Висота)/.test(head[k])?' class="big"':/^(Опції|Примітка)/.test(head[k])?' class="wide"':''} data-h="${head[k]}">${esc(r.v[k])}</td>`).join('')+`<td class="act"><button data-e="${r.i}">Змінити</button> <button data-x="${r.i}">Видалити</button></td></tr>`).join('')+'</table>'+rows().filter(r=>r.w.length).map(r=>`<p class="bad" style="margin:8px 0 0">№${esc(r.v[0])}: ${esc(r.w.join('; '))}.</p>`).join('');
 }
-function clear(){edit=-1;$('ft').textContent='Новий отвір';['name','d','u','w','hc','note'].forEach(k=>$(k).value='');['oc','os','og','oa','oh','ol','ms','dab'].forEach(k=>$(k).checked=false);$('lk').value='';$('sill').selectedIndex=0;$('lvl').value=0;$('sink').value=0;$('pr').value=30;$('at').checked=$('ab').checked=true;$('base').value=$('type').value=='Вікно'?'open':'zero';dr=[];$('no').value='';sec=[0];cw=[];th=[];tt=[];sections();$('lv').innerHTML='';mark()}
+function clear(){edit=-1;$('ft').textContent='Новий отвір';['name','d','u','w','hc','note'].forEach(k=>$(k).value='');['oc','os','og','oa','oh','ol','ms','dab','zr'].forEach(k=>$(k).checked=false);$('lk').value='';$('sill').selectedIndex=0;$('lvl').value=0;$('sink').value=0;$('pr').value=30;$('at').checked=$('ab').checked=true;$('base').value=$('type').value=='Вікно'?'open':'zero';dr=[];$('no').value='';sec=[0];cw=[];th=[];tt=[];sections();$('lv').innerHTML='';mark()}
 function mark(){document.querySelectorAll('#out tr').forEach(t=>t.classList.toggle('cur',edit>=0&&!!t.querySelector(`[data-e="${edit}"]`)))}
 $('reset').onclick=clear;
-function formObj(){const o={at:$('at').checked,ab:$('ab').checked,sec:[...sec],cw:cw.slice(0,sec.length),th:th.slice(0,sec.length),tt:tt.slice(0,sec.length),dr:dr.slice(0,sec.length),oc:$('oc').checked,os:$('os').checked,og:$('og').checked,oa:$('oa').checked,oh:$('oh').checked,ol:$('ol').checked,ms:$('ms').checked,dab:$('dab').checked&&$('base').value!='zero'&&$('type').value!='Двері'};F.forEach(k=>o[k]=$(k).value);o.man=o.no!=='';norm(o);return o}
+function formObj(){const o={at:$('at').checked,ab:$('ab').checked,sec:[...sec],cw:cw.slice(0,sec.length),th:th.slice(0,sec.length),tt:tt.slice(0,sec.length),dr:dr.slice(0,sec.length),oc:$('oc').checked,os:$('os').checked,og:$('og').checked,oa:$('oa').checked,oh:$('oh').checked,ol:$('ol').checked,ms:$('ms').checked,zr:$('zr').checked,dab:$('dab').checked&&$('base').value!='zero'&&$('type').value!='Двері'};F.forEach(k=>o[k]=$(k).value);o.man=o.no!=='';norm(o);return o}
 /* Розмір видно ще до збереження */
 function live(){const el=$('lv');el.innerHTML='';if(!R||hold)return;const o=formObj();if(['d','u','w'].some(p=>!isFinite(min(o,p))))return;
  const L=list;let c,w;try{list=edit<0?[...L,o]:L.map((x,i)=>i==edit?o:x);c=calc(o);w=warns(o,c)}finally{list=L}
@@ -364,7 +365,7 @@ $('save').onclick=()=>{const o=formObj(),err=t=>{$('msg').className='bad';$('msg
  const at=edit<0?list.length:edit;if(edit<0)list.push(o);else list[edit]={...list[edit],...o};store();clear();table();
  const r=rows().find(x=>x.i==at);$('msg').className='okm';$('msg').textContent=`Збережено №${r.v[0]}: ${r.c.W} × ${nn(r.c.h)}`};
 $('out').onclick=e=>{const b=e.target,d=b.dataset;
- if(d.e){edit=+d.e;const o=list[edit];F.forEach(k=>$(k).value=o[k]??DEF[k]);$('no').value=o.man?o.no:'';$('at').checked=o.at;$('ab').checked=o.ab;sec=[...o.sec];cw=[...(o.cw||[])];th=[...(o.th||[])];tt=[...(o.tt||[])];dr=[...(o.dr||[])];['oc','os','og','oa','oh','ol','ms','dab'].forEach(k=>$(k).checked=!!o[k]);sections();info();$('ft').textContent='Редагування отвору';$('msg').textContent='';mark();live();tab('B');if(wide.matches)$('cL').scrollTop=$('sNew').offsetTop;else $('sNew').scrollIntoView()}
+ if(d.e){edit=+d.e;const o=list[edit];F.forEach(k=>$(k).value=o[k]??DEF[k]);$('no').value=o.man?o.no:'';$('at').checked=o.at;$('ab').checked=o.ab;sec=[...o.sec];cw=[...(o.cw||[])];th=[...(o.th||[])];tt=[...(o.tt||[])];dr=[...(o.dr||[])];['oc','os','og','oa','oh','ol','ms','dab','zr'].forEach(k=>$(k).checked=!!o[k]);sections();info();$('ft').textContent='Редагування отвору';$('msg').textContent='';mark();live();tab('B');if(wide.matches)$('cL').scrollTop=$('sNew').offsetTop;else $('sNew').scrollIntoView()}
  if(d.x){if(b.textContent=='Видалити'){b.textContent='Точно видалити?';return}list.splice(+d.x,1);store();clear();table()}
 };
 function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
@@ -390,7 +391,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4.2',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.3',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -413,7 +414,7 @@ const MIG={1(d,notes){
 }};
 function upgrade(raw,from){const d=clone(raw),notes=[];for(let f=from;f<BASE;f++)MIG[f](d,notes);return{d,notes}}
 /* Чого ця програма не розуміє: не стираємо, а показуємо */
-const KNOW={list:[...F,'k','man','at','ab','sec','cw','th','tt','dr','oc','os','og','oa','oh','ol','ms','dab'],hd:[...Object.values(HF),'pn','auto'],floor:['m','v','z','mt','sd','tp','bt'],opt:id=>[...$(id).options].map(x=>x.value)};
+const KNOW={list:[...F,'k','man','at','ab','sec','cw','th','tt','dr','oc','os','og','oa','oh','ol','ms','dab','zr'],hd:[...Object.values(HF),'pn','auto'],floor:['m','v','z','mt','sd','tp','bt'],opt:id=>[...$(id).options].map(x=>x.value)};
 function check(d){const a=[],unk=new Set(),mis=(v,id)=>v!==undefined&&v!==''&&!KNOW.opt(id).includes(String(v));
  d.list.forEach((o,i)=>{const n='№'+(o.man?o.no:i+1)+(o.name?' ('+o.name+')':'');
   if(mis(o.type,'type'))a.push(`${n}: невідомий тип «${o.type}», розміри можуть бути неправильні.`);
