@@ -327,7 +327,7 @@ $('copy').onclick=()=>{
  try{navigator.clipboard.writeText(t).then(()=>$('cm').textContent='Скопійовано, вставте в Excel.',fail)}catch(e){fail()}
 };
 /* ===== База, формати, ревізії ===== */
-const APP='1.2',FMT=2,DAY=864e5;
+const APP='1.2.1',FMT=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -460,16 +460,27 @@ let syBusy=false,syAgain=false,syMsg='',syT=0,tc=null;
 const tokOk=()=>!!Y.tok&&Date.now()<Y.exp-6e4;
 const waits=r=>Y.b[r.id]!==r.updated;
 function syUI(n){if(!hosted)return;const el=$('sy');el.hidden=false;const k=n===undefined?recs.filter(waits).length+Y.dead.length:n;
- $('syt').textContent=!Y.em?'База лише на цьому пристрої.':(syBusy?'Синхронізація…':syMsg||(k?`Ще не на Диску: ${k}.`:'Усе на Google Диску.'))+(Y.last&&!syBusy?' Остання синхронізація '+new Date(Y.last).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'');
- $('syt').className=Y.em&&(syMsg||k)&&!syBusy?'warn':'';$('syb').textContent=Y.em?'Синхронізувати':'Увійти через Google';$('syb').disabled=syBusy;
+ $('syt').textContent=!Y.em?(syMsg||'База лише на цьому пристрої.'):(syBusy?'Синхронізація…':syMsg||(k?`Ще не на Диску: ${k}.`:'Усе на Google Диску.'))+(Y.last&&!syBusy?' Остання синхронізація '+new Date(Y.last).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'');
+ $('syt').className=(syMsg||Y.em&&k)&&!syBusy?'warn':'';$('syb').textContent=Y.em?'Синхронізувати':'Увійти через Google';$('syb').disabled=syBusy;
  $('syo').hidden=!Y.em;$('sye').textContent=Y.em}
 /* Сторінку входу Google вантажимо наперед: вікно входу браузер дозволяє лише одразу після натискання */
 const gis=()=>new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('net'))};document.head.appendChild(s)});
-function gLogin(){if(!(window.google&&google.accounts)){syMsg=navigator.onLine?'Сторінка входу Google ще вантажиться, натисніть ще раз.':'Немає зв’язку. Заміри збережено на пристрої.';gis().catch(()=>{});syUI();return}
- tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:GS,login_hint:Y.em||undefined,callback:async r=>{
-   if(r.error||!String(r.scope||'').split(' ').includes(GS)){syMsg=r.error?'Google не дав дозволу ('+r.error+').':'Без доступу до файлів на Диску синхронізація неможлива. Увійдіть ще раз і поставте галочку доступу.';syUI();return}
-   Y.tok=r.access_token;Y.exp=Date.now()+(+r.expires_in||3600)*1000;syMsg='';
-   try{const u=(await g('/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;if(u!==Y.em)Y={...S0(),em:u,tok:Y.tok,exp:Y.exp};keep();sync()}catch(e){syMsg=syErr(e);syUI()}},
+/* На телефоні спливне вікно губить зв'язок з додатком, тому переходимо на сторінку Google і повертаємось */
+const redir=/Android|iPhone|iPad/i.test(navigator.userAgent);
+function gGo(){if(R&&formDirty()){syMsg='У формі незбережений отвір. Збережіть його, потім увійдіть.';syUI();return}
+ if(!navigator.onLine){syMsg='Немає зв’язку. Заміри збережено на пристрої.';syUI();return}
+ const st=uid()+uid();try{localStorage.setItem('zamiry_st',J({s:st,h:location.hash,t:Date.now()}))}catch(e){}
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CID,redirect_uri:new URL('./',location.href.split('#')[0]).href,response_type:'token',scope:GS,state:st,...(Y.em?{login_hint:Y.em}:{prompt:'select_account'})})}
+/* Відповідь Google приходить в адресі після #; одразу прибираємо її звідти */
+function gBack(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('state')||!(p.has('access_token')||p.has('error')))return null;
+ let w=null;try{w=JSON.parse(localStorage.getItem('zamiry_st'));localStorage.removeItem('zamiry_st')}catch(e){}
+ const ok=w&&w.s===p.get('state')&&Date.now()-w.t<9e5;history.replaceState(null,'',location.pathname+(ok&&/^#z=/.test(w.h)?w.h:''));
+ return ok?Object.fromEntries(p):{error:'застарілий запит, спробуйте ще раз'}}
+async function gDone(r){if(r.error||!String(r.scope||'').split(' ').includes(GS)){syMsg=r.error?'Google не дав дозволу ('+r.error+').':'Без доступу до файлів на Диску синхронізація неможлива. Увійдіть ще раз і поставте галочку доступу.';syUI();return}
+ Y.tok=r.access_token;Y.exp=Date.now()+(+r.expires_in||3600)*1000;syMsg='';
+ try{const u=(await g('/drive/v3/about?fields=user(emailAddress)')).user.emailAddress;if(u!==Y.em)Y={...S0(),em:u,tok:Y.tok,exp:Y.exp};keep();sync()}catch(e){syMsg=syErr(e);syUI()}}
+function gLogin(){if(redir)return gGo();if(!(window.google&&google.accounts)){syMsg=navigator.onLine?'Сторінка входу Google ще вантажиться, натисніть ще раз.':'Немає зв’язку. Заміри збережено на пристрої.';gis().catch(()=>{});syUI();return}
+ tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:GS,login_hint:Y.em||undefined,callback:gDone,
   error_callback:e=>{syMsg=e&&e.type=='popup_failed_to_open'?'Браузер заблокував вікно входу. Дозвольте спливні вікна для цього сайту.':'Вхід не завершено.';syUI()}});
  tc.requestAccessToken({prompt:Y.em?'':'select_account'})}
 async function g(p,o={}){const r=await fetch(GA+p,{...o,headers:{Authorization:'Bearer '+Y.tok,...(o.headers||{})}});if(!r.ok){if(r.status==401){Y.tok='';keep()}const e=new Error('http '+r.status);e.st=r.status;throw e}return r.status==204?null:r.json()}
@@ -517,8 +528,8 @@ let syNote='';
 const syCount=()=>hosted&&tx('readonly',s=>s.getAll()).then(a=>syUI(a.filter(waits).length+Y.dead.length)).catch(()=>{});
 const syLater=()=>{if(!hosted||!Y.em)return;clearTimeout(syT);syT=setTimeout(()=>tokOk()&&navigator.onLine?sync():syCount(),2500)};
 $('syb').onclick=()=>tokOk()?sync():gLogin();
-$('syx').onclick=()=>tx('readonly',s=>s.getAll()).then(a=>{const n=a.filter(waits).length+Y.dead.length;twice($('syx'),n?`На Диску ще немає ${n} змін, вони зникнуть! Усе одно стерти?`:'Точно вийти і стерти заміри з цього пристрою?',async()=>{const t=Y.tok;await tx('readwrite',s=>s.clear());Y=S0();try{localStorage.removeItem('zamiry_sync');localStorage.removeItem('zamiry_bk')}catch(e){}if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{});seen.clear();syMsg='';location.hash='';refresh()})});
-if(hosted){if(navigator.onLine)gis().catch(()=>{});window.addEventListener('online',()=>{gis().catch(()=>{});syLater()});window.addEventListener('offline',()=>syUI());document.addEventListener('visibilitychange',()=>{if(!document.hidden)syLater()})}
+$('syx').onclick=()=>tx('readonly',s=>s.getAll()).then(a=>{const n=a.filter(waits).length+Y.dead.length;twice($('syx'),n?`На Диску ще немає ${n} змін, вони зникнуть! Усе одно стерти?`:'Точно вийти і стерти заміри з цього пристрою?',async()=>{const t=Y.tok;await tx('readwrite',s=>s.clear());Y=S0();try{localStorage.removeItem('zamiry_sync');localStorage.removeItem('zamiry_bk')}catch(e){}if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST',mode:'no-cors'}).catch(()=>{});seen.clear();syMsg='';location.hash='';refresh()})});
+if(hosted){if(!redir&&navigator.onLine)gis().catch(()=>{});window.addEventListener('online',()=>{if(!redir)gis().catch(()=>{});syLater()});window.addEventListener('offline',()=>syUI());document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!syBusy)try{Y={...Y,...JSON.parse(localStorage.getItem('zamiry_sync')||'{}')}}catch(e){}syLater()})}
 
 /* ===== Встановлення та оновлення (лише на сайті) ===== */
 let insE=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();insE=e;$('ins').hidden=false});
@@ -546,5 +557,5 @@ window.addEventListener('hashchange',route);
   if((L.length||h.c)&&!localStorage.getItem(KEY+'moved')){const o=localStorage.getItem(KEY+'o');await tx('readwrite',s=>s.put(mk({list:L,floors:JSON.parse(localStorage.getItem(KEY+'f')||'{}'),obj:o?JSON.parse(o):undefined,hd:h},{fmt:1,app:'до 1.0'})));localStorage.setItem(KEY+'moved','1');$('him').textContent='Ваш останній розрахунок зі старої версії перенесено в базу.'}
  }catch(e){}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- await route();syLater()})();
+ const gb=hosted?gBack():null;await route();gb?gDone(gb):syLater()})();
 </script></body></html>
