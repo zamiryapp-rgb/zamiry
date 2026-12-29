@@ -374,7 +374,7 @@ $('sv').onclick=()=>{store();dl(fname()+'.json',dump(),'application/json')};
 const gdQr=()=>{try{const u=new URL(hd.g);u.searchParams.delete('usp');return u.href}catch(e){return hd.g||''}};
 const qrBox=(u,t)=>u?`<div class="q"><a href="${esc(u)}">${qrSvg(u)}</a><div>${t}</div></div>`:'';
 function printHTML(){const R=rows(),C=cols(R),W=R.filter(r=>r.w.length);
- return `<div class="lh"><svg viewBox="0 0 455 88"><use href="#ktbp"/></svg><div><div>33009, м. Рівне<br>вул. Млинівська, 16Б</div><div>+380 67 360 91 41<br>info@ktb-group.com.ua<br>www.ktb-group.ua</div></div></div><h2>Замір <small>${esc(revLabel())}</small></h2><div class="hb"><div class="card"><h3>Об’єкт</h3>${hdHTML()}<div>${ralHTML()}</div></div>${qrBox(qrUrl(),'Карта')}${qrBox(gdQr(),'Фото об’єкта')}<div class="card"><h3>Монтаж</h3><div>${obj.mount=='q'?'У чверть, нахльост':'Із зазорами'} ${obj.side} на сторону, зверху ${obj.gt}, знизу ${obj.gb}</div><div>Матеріали: ${mtxt()}</div>${obj.np?'<div>Без теплого профілю</div>':''}${ovrA().map(s=>`<div>${s}</div>`).join('')}</div></div>`
+ return `<div class="lh"><svg viewBox="0 0 455 88"><use href="#ktbp"/></svg><div><div>Липини<br>вул. Миру, 7-А</div><div>+38 (097) 000-20-26<br>infolutsk@ktb-group.com.ua<br>www.ktb-group.ua</div></div></div><h2>Замір <small>${esc(revLabel())}</small></h2><div class="hb"><div class="card"><h3>Об’єкт</h3>${hdHTML()}<div>${ralHTML()}</div></div>${qrBox(qrUrl(),'Карта')}${qrBox(gdQr(),'Фото об’єкта')}<div class="card"><h3>Монтаж</h3><div>${obj.mount=='q'?'У чверть, нахльост':'Із зазорами'} ${obj.side} на сторону, зверху ${obj.gt}, знизу ${obj.gb}</div><div>Матеріали: ${mtxt()}</div>${obj.np?'<div>Без теплого профілю</div>':''}${ovrA().map(s=>`<div>${s}</div>`).join('')}</div></div>`
  +`<table><thead><tr>${C.map(k=>`<th>${head[k]}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${C.map(k=>`<td>${esc(r.v[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>`
  +W.map(r=>`<p class="bad">№${esc(r.v[0])}: ${esc(r.w.join('; '))}.</p>`).join('')
  +($('pf').innerHTML?`<h3>Теплий профіль на об’єкті</h3>${$('pf').innerHTML}`:'')
@@ -390,7 +390,7 @@ $('copy').onclick=()=>{
 };
 /* ===== База, формати, ревізії ===== */
 /* BASE: звичайний формат. FMT=3 отримують лише заміри з низом отвору вище лазера, щоб старі версії їх не рахували */
-const APP='1.4',FMT=3,BASE=2,DAY=864e5;
+const APP='1.4.1',FMT=3,BASE=2,DAY=864e5;
 const clone=x=>JSON.parse(JSON.stringify(x)),J=JSON.stringify;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const dmy=t=>new Date(t).toLocaleDateString('uk-UA'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
